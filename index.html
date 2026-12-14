@@ -1,0 +1,2204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prisma Justice — releitura do Prisma por Ayla para segurança pública: leitura multimodal (texto, prosódia, face, postura) e síntese probabilística de divergências no relato.">
+<title>Prisma Justice · Leitura Multimodal de Depoimentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────────────────────
+   PRISMA JUSTICE v11 — Tema Institucional Escuro Profissional
+   Color Psychology: IBM Plex Sans/Mono, WCAG AA, Semantic Colors Only
+   Channel identity ONLY in headers. No decorative colors.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Escala neutra institucional ── */
+  --bg-0:  #0a0c0f;  /* fundo profundo */
+  --bg-1:  #111418;  /* cards / sidebars */
+  --bg-2:  #1a1e26;  /* hover / bordas sutis */
+  --bg-3:  #232833;  /* inputs / elementos elevados */
+  --fg-0:  #e8ebf0;  /* texto primário */
+  --fg-1:  #a8b0bd;  /* texto secundário */
+  --fg-2:  #8b95a6;  /* texto muted / placeholders (AA 6.1:1 no bg-1) */
+  --border: #2a303d; /* bordas */
+
+  /* ── Cores semânticas APENAS (4 estados) ── */
+  --crit:   #dc2626; /* crítico — vermelho institucional */
+  --warn:   #f59e0b; /* atenção — âmbar institucional */
+  --ok:     #16a34a; /* convergente — verde institucional */
+  --info:   #2563eb; /* informativo — azul institucional */
+
+  /* ── Canais — APENAS em headers das abas/cards ── */
+  --ch-texto:    #7c3aed; /* roxo */
+  --ch-prosodia: #ea580c; /* laranja */
+  --ch-face:     #db2777; /* rosa */
+  --ch-pose:     #0d9488; /* teal */
+
+  /* ── Tipografia ── */
+  --font-ui:    'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono:  'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --fs-xs:  0.70rem;
+  --fs-sm:  0.80rem;
+  --fs-base: 0.90rem;
+  --fs-lg:  1.05rem;
+  --fs-xl:  1.25rem;
+  --fs-2xl: 1.50rem;
+  --lh-tight: 1.3;
+  --lh-base: 1.5;
+
+  /* ── Espaçamento ── */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+
+  /* ── Raio & Sombra ── */
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 4px 16px -4px rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 32px -8px rgba(0,0,0,0.6);
+
+  /* ── Animações ── */
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* ── Layout ── */
+  --header-h: 56px;
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 64px;
+}
+
+/* ── Reduzir movimento ── */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  color: var(--fg-0);
+  background: var(--bg-0);
+  min-height: 100vh;
+}
+
+/* Tipografia mono utilitária */
+.mono { font-family: var(--font-mono); }
+.fg-muted { color: var(--fg-1); }
+.fg-dim { color: var(--fg-2); }
+.text-xs { font-size: var(--fs-xs); }
+.text-sm { font-size: var(--fs-sm); }
+.text-lg { font-size: var(--fs-lg); }
+.text-xl { font-size: var(--fs-xl); }
+.text-2xl { font-size: var(--fs-2xl); }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+
+/* ── Scrollbar fina ── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-2); }
+
+/* ── Focus visible ── */
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* ── Layout Principal ── */
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--header-h) 1fr; min-height: 100vh; }
+.app.sidebar-collapsed { grid-template-columns: var(--sidebar-w-collapsed) 1fr; }
+
+/* ── Header ── */
+.header {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-5);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: var(--sp-4); flex: 1; min-width: 0; }
+.header-right { display: flex; align-items: center; gap: var(--sp-3); }
+.header-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-2); white-space: nowrap; }
+.header-select { min-width: 280px; max-width: 360px; font-size: var(--fs-sm); }
+.header-mode { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--fg-2); white-space: nowrap; }
+@media (max-width: 1200px) {
+  .header-mode { display: none; }
+  .header-select { min-width: 210px; max-width: 260px; }
+}
+@media (max-width: 760px) {
+  .header-label { display: none; }
+  .header-select { min-width: 150px; max-width: 190px; }
+  .caso-badge { display: none; }
+}
+.caso-badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg-1);
+}
+.logo { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; font-size: var(--fs-lg); color: var(--fg-0); }
+.logo-mark { width: 28px; height: 28px; background: linear-gradient(135deg, #6d28d9, #be185d); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--fs-xs); color: #fff; }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  align-self: start;
+  transition: width var(--dur-base) var(--ease);
+}
+.sidebar-header { padding: var(--sp-4); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.sidebar-title { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-2); font-weight: 600; }
+.sidebar-nav { flex: 1; padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); }
+.nav-item {
+  cursor: pointer;
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  color: var(--fg-1);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+.nav-item:hover { background: var(--bg-2); color: var(--fg-0); }
+.nav-item:active { background: var(--bg-3); }
+.nav-item:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.nav-item.active { background: var(--bg-3); color: var(--fg-0); }
+.nav-item.active .nav-indicator { background: var(--info); }
+.nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nav-indicator { width: 3px; height: 0; background: transparent; border-radius: 2px; transition: height var(--dur-base) var(--ease); margin-left: auto; }
+.nav-item.active .nav-indicator { height: 100%; }
+.sidebar-footer { padding: var(--sp-4); border-top: 1px solid var(--border); }
+.mode-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--fg-1);
+  font-size: var(--fs-sm); cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.mode-toggle:hover { background: var(--bg-3); border-color: var(--fg-2); color: var(--fg-0); }
+.mode-toggle.active { border-color: var(--info); color: var(--fg-0); }
+
+/* ── Main Content ── */
+.main { padding: var(--sp-5); overflow-y: auto; min-width: 0; }
+.view { min-width: 0; }
+.grid > * { min-width: 0; }
+.card { min-width: 0; }
+.chart-wrap { min-width: 0; }
+.hide-xs { display: inline; }
+.scroll-hint { display: none; }
+.chart-wrap::-webkit-scrollbar, .heatmap-wrap::-webkit-scrollbar { height: 6px; }
+.chart-wrap::-webkit-scrollbar-thumb, .heatmap-wrap::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 3px; }
+.sidebar-footer { padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom)); }
+.view { display: none; animation: fadeIn var(--dur-base) var(--ease-out); }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ── Section / Card ── */
+.section { margin-bottom: var(--sp-5); }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); flex-wrap: wrap; gap: var(--sp-2); }
+.section-title { font-size: var(--fs-lg); font-weight: 600; }
+.section-subtitle { font-size: var(--fs-sm); color: var(--fg-1); }
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow);
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-4); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+.card-title { font-size: var(--fs-lg); font-weight: 600; }
+.card-subtitle { font-size: var(--fs-sm); color: var(--fg-1); }
+
+/* ── Channel Badge (APENAS em headers) ── */
+.channel-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--bg-2);
+  border: 1px solid transparent;
+  color: var(--fg-0);
+}
+.channel-badge.texto { background: rgba(124,58,237,0.16); color: #c4b5fd; border-color: rgba(124,58,237,0.35); }
+.channel-badge.prosodia { background: rgba(234,88,12,0.16); color: #fdba74; border-color: rgba(234,88,12,0.35); }
+.channel-badge.face { background: rgba(219,39,119,0.16); color: #f9a8d4; border-color: rgba(219,39,119,0.35); }
+.channel-badge.pose { background: rgba(13,148,136,0.16); color: #5eead4; border-color: rgba(13,148,136,0.35); }
+
+/* ── Status Badge ── */
+.status-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.status-badge.critico { background: rgba(220,38,38,0.14); color: #f87171; border: 1px solid rgba(248,113,113,0.35); }
+.status-badge.divergente { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+.status-badge.atencao { background: rgba(37,99,235,0.14); color: #60a5fa; border: 1px solid rgba(96,165,250,0.35); }
+.status-badge.convergente { background: rgba(22,163,74,0.14); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
+
+/* ── Grid ── */
+.grid { display: grid; gap: var(--sp-4); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+/* ── Tabelas ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+th, td { padding: var(--sp-2) var(--sp-3); text-align: left; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; color: var(--fg-1); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg-0); position: sticky; top: 0; }
+tbody tr:hover td { background: var(--bg-2); }
+td.mono { font-family: var(--font-mono); }
+
+/* ── Gráficos / Canvas ── */
+.chart-wrap { position: relative; width: 100%; background: var(--bg-0); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+.chart-canvas { display: block; width: 100%; height: 100%; }
+.chart-tooltip {
+  position: absolute; pointer-events: none; z-index: 20;
+  background: var(--bg-3); border: 1px solid var(--border);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--radius);
+  font-size: var(--fs-xs); line-height: var(--lh-tight);
+  box-shadow: var(--shadow-lg);
+  opacity: 0; transition: opacity var(--dur-fast);
+  transform: translate(-50%, -100%);
+}
+.chart-tooltip.visible { opacity: 1; }
+
+/* ── Sparkline ── */
+.sparkline { height: 48px; width: 100%; display: block; }
+
+/* ── Área Chart (Anomalia Vocal Animada) ── */
+.area-chart { height: 180px; width: 100%; display: block; }
+
+/* ── Radar Chart ── */
+.radar-chart { width: 100%; aspect-ratio: 1; max-height: 320px; display: block; }
+
+/* ── Heatmap ── */
+.heatmap-wrap { overflow-x: auto; }
+.heatmap { display: grid; grid-template-columns: 132px repeat(20, minmax(24px, 1fr)); gap: 1px; background: var(--border); border-radius: var(--radius); overflow: hidden; width: 100%; }
+.heatmap-header { display: contents; }
+.heatmap-row { display: contents; }
+.heatmap-cell {
+  background: var(--bg-1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-xs); font-family: var(--font-mono);
+  min-height: 32px;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.heatmap-cell:hover { transform: scale(1.3); z-index: 10; box-shadow: var(--shadow-lg); position: relative; }
+.heatmap-label { writing-mode: vertical-rl; text-orientation: mixed; font-size: var(--fs-xs); color: var(--fg-2); padding: var(--sp-2); background: var(--bg-2); }
+.heatmap-depoente { padding: var(--sp-2); background: var(--bg-2); font-size: var(--fs-xs); font-weight: 500; display: flex; align-items: center; border-right: 1px solid var(--border); }
+.heatmap-value { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+
+/* Cores do heatmap por nível */
+.heatmap-value.critico { background: var(--crit); color: #fff; }
+.heatmap-value.divergente { background: var(--warn); color: #0b0d10; font-weight: 600; }
+.heatmap-value.atencao { background: var(--info); color: #fff; }
+.heatmap-value.convergente { background: var(--ok); color: #0b0d10; font-weight: 600; }
+
+/* ── Probability Bar ── */
+.prob-bar { height: 8px; background: var(--bg-2); border-radius: 4px; overflow: hidden; position: relative; }
+.prob-bar-fill { height: 100%; border-radius: 4px; transition: width var(--dur-slow) var(--ease-out); }
+.prob-bar-fill.form { background: var(--crit); }
+.prob-bar-fill.prova { background: var(--warn); }
+
+/* ── Ayla Synthesis Card ── */
+.ayla-synthesis { position: relative; }
+.ayla-synthesis::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--ch-texto), var(--ch-prosodia), var(--ch-face), var(--ch-pose));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ayla-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  background: linear-gradient(135deg, #6d28d9, #be185d);
+  color: #fff; border-radius: var(--radius);
+  font-size: var(--fs-xs); font-weight: 600;
+  margin-bottom: var(--sp-3);
+}
+.ayla-reading { line-height: var(--lh-base); white-space: pre-wrap; font-size: var(--fs-base); }
+.ayla-reading .highlight { background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(219,39,119,0.2)); padding: 0 0.25em; border-radius: 3px; font-weight: 600; }
+.ayla-reading .prob { font-family: var(--font-mono); color: #f87171; font-weight: 700; }
+
+/* ── KPI Cards ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+.kpi-card {
+  background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-1);
+}
+.kpi-label { font-size: var(--fs-xs); color: var(--fg-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-value { font-size: var(--fs-2xl); font-weight: 700; font-family: var(--font-mono); color: var(--fg-0); }
+.kpi-value.crit { color: #f87171; }
+.kpi-value.warn { color: #fbbf24; }
+.kpi-value.ok { color: #4ade80; }
+.kpi-value.info { color: #60a5fa; }
+.kpi-sub { font-size: var(--fs-xs); color: var(--fg-1); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm); font-weight: 500; font-family: var(--font-ui);
+  border: 1px solid transparent; cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--info); color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-secondary { background: var(--bg-2); color: var(--fg-0); border-color: var(--border); }
+.btn-secondary:hover { background: var(--bg-3); border-color: var(--fg-2); }
+.btn-ghost { background: transparent; color: var(--fg-1); }
+.btn-ghost:hover { background: var(--bg-2); color: var(--fg-0); }
+.btn-crit { background: var(--crit); color: #fff; }
+.btn-crit:hover { background: #b91c1c; }
+
+/* ── Select / Input ── */
+.select, .input {
+  background: var(--bg-2); border: 1px solid var(--border);
+  color: var(--fg-0); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius); font-size: var(--fs-sm); font-family: var(--font-ui);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.select:focus, .input:focus { border-color: var(--info); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); outline: none; }
+.select { appearance: none; min-width: 180px; }
+
+/* ── Legenda ── */
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-3); font-size: var(--fs-xs); color: var(--fg-1); }
+.legend-item { display: flex; align-items: center; gap: var(--sp-1); }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+/* ── Empty State ── */
+.empty { text-align: center; padding: var(--sp-8); color: var(--fg-2); }
+.empty-icon { font-size: 3rem; opacity: 0.3; margin-bottom: var(--sp-3); }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); opacity: 0; visibility: hidden; transition: opacity var(--dur-base), visibility var(--dur-base); }
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-lg); max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform var(--dur-base) var(--ease-out); }
+.modal-overlay.open .modal { transform: scale(1); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); }
+.modal-title { font-size: var(--fs-lg); font-weight: 600; }
+.modal-close { background: none; border: none; color: var(--fg-2); font-size: 1.5rem; cursor: pointer; line-height: 1; padding: var(--sp-1); }
+.modal-close:hover { color: var(--fg-0); }
+.modal-body { padding: var(--sp-5); }
+.modal-footer { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--border); }
+
+/* ── Channel Detail Grid ── */
+.channel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-3); }
+.channel-card { background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); }
+.channel-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+.channel-metric { display: flex; flex-direction: column; gap: var(--sp-1); }
+.channel-metric-label { font-size: var(--fs-xs); color: var(--fg-2); }
+.channel-metric-value { font-size: var(--fs-lg); font-weight: 600; font-family: var(--font-mono); }
+
+/* ── AU List ── */
+.au-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+.au-item { background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-2); }
+.au-item.crit { border-color: var(--crit); }
+.au-code { font-size: var(--fs-xs); font-weight: 600; font-family: var(--font-mono); color: var(--fg-1); }
+.au-value { font-size: var(--fs-lg); font-weight: 700; font-family: var(--font-mono); color: var(--fg-0); }
+.au-name { font-size: var(--fs-xs); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Diligências ── */
+.diligencia-item { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-3); background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: var(--sp-2); transition: border-color var(--dur-fast); }
+.diligencia-item:hover { border-color: var(--fg-2); }
+.diligencia-prio { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--crit); color: #fff; border-radius: 50%; font-weight: 700; font-family: var(--font-mono); font-size: var(--fs-sm); flex-shrink: 0; }
+.diligencia-content { flex: 1; min-width: 0; }
+.diligencia-eixo { font-size: var(--fs-xs); color: var(--fg-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.diligencia-acao { font-size: var(--fs-sm); color: var(--fg-0); margin-top: var(--sp-1); }
+.diligencia-meta { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--fg-1); }
+
+/* ── Limites ── */
+.limite-item { display: flex; gap: var(--sp-3); padding: var(--sp-3); background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: var(--sp-2); }
+.limite-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--bg-2); border-radius: 50%; color: var(--warn); flex-shrink: 0; }
+.limite-titulo { font-weight: 600; color: var(--fg-0); font-size: var(--fs-sm); }
+.limite-desc { font-size: var(--fs-sm); color: var(--fg-1); margin-top: var(--sp-1); }
+
+/* ── Export Button ── */
+.export-btn { margin-top: var(--sp-4); }
+
+/* ── Loading Skeleton ── */
+.skeleton { background: linear-gradient(90deg, var(--bg-1) 25%, var(--bg-2) 50%, var(--bg-1) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .header-left { gap: var(--sp-2); }
+  .logo > span:not(.logo-mark) { display: none; }
+  .sidebar { position: fixed; left: 0; top: var(--header-h); bottom: 0; height: auto; z-index: 200; width: var(--sidebar-w); transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+  .sidebar.open { transform: translateX(0); }
+  .app.sidebar-collapsed .sidebar { transform: translateX(-100%); }
+  .main { padding: var(--sp-4); }
+}
+@media (max-width: 600px) {
+  :root { --header-h: 52px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .section-header { flex-direction: column; align-items: flex-start; }
+}
+
+/* ── Print ── */
+@media print {
+  .header, .sidebar, .mode-toggle, .btn { display: none !important; }
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .main { padding: 0; }
+  .card { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+  body { background: #fff; color: #000; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Extras v11 — dashboard, gráficos animados e blocos de leitura
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Strip de resumo do caso */
+.summary-strip {
+  display: flex; flex-wrap: wrap; gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); margin-bottom: var(--sp-5);
+}
+.summary-item { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+.summary-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-2); }
+.summary-value { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-0); }
+
+/* Bar rows */
+.bar-row { display: grid; grid-template-columns: 110px 1fr 58px; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-3); }
+.bar-label { font-size: var(--fs-sm); color: var(--fg-1); }
+.bar-track { height: 8px; background: var(--bg-2); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; width: 0; transition: width 900ms cubic-bezier(0.2, 0, 0, 1); }
+.bar-value { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg-0); text-align: right; }
+
+/* Legenda de gráfico */
+.chart-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); padding: var(--sp-2) 0; }
+.chart-legend-item { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--fg-1); }
+.chart-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.chart-dot.dash { border-radius: 2px; height: 2px; width: 14px; }
+
+/* Métricas com significado */
+.metric-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); }
+.metric-item { background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-3); }
+.metric-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-1); }
+.metric-name { font-size: var(--fs-xs); font-weight: 600; color: var(--fg-1); text-transform: uppercase; letter-spacing: 0.04em; }
+.metric-val { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--fg-0); }
+.metric-desc { font-size: var(--fs-xs); color: var(--fg-2); line-height: var(--lh-tight); margin-top: 2px; }
+
+/* Citação */
+.quote {
+  border-left: 3px solid var(--ch-texto);
+  background: var(--bg-0);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: var(--fs-sm); color: var(--fg-1);
+  line-height: var(--lh-base);
+}
+.quote-meta { margin-top: var(--sp-2); font-size: var(--fs-xs); color: var(--fg-2); font-family: var(--font-mono); }
+
+/* Parágrafos da síntese */
+.ayla-reading p { margin-bottom: var(--sp-3); }
+.ayla-reading p:last-child { margin-bottom: 0; }
+.ayla-reading strong { color: var(--fg-0); font-weight: 600; }
+.quote-inline { color: var(--fg-1); font-style: italic; }
+
+/* Vocativo de foco */
+.top-finding {
+  display: grid; grid-template-columns: 64px 1fr; gap: var(--sp-3);
+  padding: var(--sp-3); background: var(--bg-0);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: var(--sp-2);
+}
+.top-finding-rank {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--bg-2); border-radius: var(--radius); padding: var(--sp-2);
+}
+.top-finding-rank .id { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-sm); color: var(--fg-0); }
+.top-finding-rank .rank { font-size: var(--fs-xs); color: var(--fg-2); }
+.top-finding-body { min-width: 0; }
+.top-finding-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.top-finding-name { font-weight: 600; font-size: var(--fs-sm); color: var(--fg-0); }
+.top-finding-meta { font-size: var(--fs-xs); color: var(--fg-1); margin-top: 2px; }
+
+/* Rodapé de nota */
+.footer-note {
+  margin-top: var(--sp-5); padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs); color: var(--fg-2);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2);
+}
+
+/* Grade do detalhe de janela */
+.window-detail-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--sp-4); }
+@media (max-width: 900px) { .window-detail-grid { grid-template-columns: 1fr; } }
+
+/* Contador nav */
+.nav-count { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--fg-2); }
+
+/* Pill de eixo */
+.pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--bg-2); color: var(--fg-1); font-size: var(--fs-xs); font-family: var(--font-mono); }
+
+/* Animação de células do heatmap */
+@keyframes cellIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.heatmap-value.anim { animation: cellIn 260ms var(--ease-out) both; }
+
+/* Chart fade */
+@keyframes chartIn { from { opacity: 0; } to { opacity: 1; } }
+.chart-wrap svg { animation: chartIn 300ms var(--ease-out); }
+
+/* ── Leitura em linguagem simples ── */
+.verdict p { margin-bottom: 10px; line-height: 1.65; font-size: var(--fs-base); }
+.verdict p:last-child { margin-bottom: 0; }
+
+.headline {
+  border-left: 3px solid var(--info);
+  background: var(--bg-0);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--fg-0);
+  margin-bottom: var(--sp-4);
+}
+
+/* Faixa do depoimento */
+.strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+.strip-cell {
+  height: 46px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast);
+}
+.strip-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.strip-cell.critico { background: var(--crit); color: #fff; }
+.strip-cell.divergente { background: var(--warn); color: #0b0d10; }
+.strip-cell.atencao { background: var(--info); color: #fff; }
+.strip-cell.convergente { background: var(--ok); color: #0b0d10; }
+.strip-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--fg-1); }
+.strip-legend-item { display: inline-flex; align-items: center; gap: var(--sp-2); }
+
+/* Comparação palavras × corpo */
+.compare {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.compare:last-child { border-bottom: none; }
+.compare:hover { background: var(--bg-2); }
+.compare-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.compare-head strong { font-size: var(--fs-sm); color: var(--fg-0); }
+.compare-head .fg-dim { font-size: var(--fs-xs); }
+.compare-line { display: grid; grid-template-columns: 150px 1fr 46px; gap: var(--sp-3); align-items: center; margin-bottom: 6px; }
+.compare-label { font-size: var(--fs-xs); color: var(--fg-1); }
+.compare-track { height: 12px; background: var(--bg-2); border-radius: 6px; overflow: hidden; }
+.compare-fill { height: 100%; border-radius: 6px; width: 0; transition: width 900ms cubic-bezier(0.2, 0, 0, 1); }
+.compare-fill.texto { background: var(--ch-texto); }
+.compare-fill.corpo { background: var(--ch-pose); }
+.compare-val { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--fg-0); text-align: right; }
+@media (max-width: 600px) {
+  .compare-line { grid-template-columns: 110px 1fr 40px; }
+  .strip-cell { height: 38px; font-size: 0.6rem; }
+}
+
+/* Toggle do menu no mobile */
+.nav-toggle { display: none; font-size: 1.05rem; padding: 4px 8px; line-height: 1; }
+@media (max-width: 900px) { .nav-toggle { display: inline-flex; } }
+
+/* ── Responsivo: mobile e tablet ── */
+html, body { overflow-x: hidden; }
+.nav-scrim { display: none; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--header-h) minmax(0, 1fr); }
+  .main { padding: var(--sp-4); }
+  .header { min-width: 0; }
+  .header-left { flex: 1 1 auto; min-width: 0; }
+  .header-right { flex-shrink: 0; }
+  .sidebar {
+    position: fixed; left: 0; top: var(--header-h); bottom: 0; height: auto;
+    width: min(86vw, 300px); z-index: 220;
+    transform: translateX(-100%); transition: transform var(--dur-base) var(--ease);
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .nav-scrim {
+    display: block; position: fixed; inset: var(--header-h) 0 0 0;
+    background: rgba(0, 0, 0, 0.55); z-index: 210;
+  }
+  .nav-item { min-height: 44px; }
+  .mode-toggle { min-height: 44px; }
+  .header { padding: 0 var(--sp-4); gap: var(--sp-2); }
+  .header-left { min-width: 0; }
+  .header-select { min-width: 0; max-width: 100%; flex: 1 1 0; }
+  .window-detail-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .channel-grid { grid-template-columns: 1fr; }
+  .metric-list { grid-template-columns: 1fr; }
+  .summary-item { flex: 1 1 44%; min-width: 130px; }
+  .compare-line { grid-template-columns: 96px 1fr 40px; gap: 8px; }
+  .diligencia-item { flex-wrap: wrap; }
+  .diligencia-meta { flex-wrap: wrap; gap: 8px; }
+  .footer-note { flex-direction: column; }
+  .section-title { font-size: 1.25rem; }
+  .headline { font-size: 1rem; padding: var(--sp-3); }
+  .ayla-reading { font-size: 0.9rem; }
+  .card { padding: var(--sp-4); }
+  .main { padding: 12px; }
+
+  /* gráficos: em vez de esmagar, rolam na horizontal */
+  .chart-wrap { overflow-x: auto; }
+  .chart-wrap svg { min-width: 560px; }
+  .scroll-hint { display: block; font-size: 0.7rem; color: var(--fg-2); margin-top: 6px; }
+  .strip { grid-template-columns: repeat(20, 34px); overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .strip::-webkit-scrollbar { height: 4px; }
+  .strip::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 2px; }
+  .strip-cell { height: 40px; font-size: 0.62rem; }
+  .heatmap { grid-template-columns: 96px repeat(20, 26px); width: max-content; }
+  .heatmap-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 620px) {
+  .hide-xs { display: none; }
+  .header { padding: 0 10px; }
+  .header-right { gap: 6px; }
+  .header-right .status-badge { display: none; }
+  .header-right .btn { padding: 8px 10px; font-size: 0.72rem; }
+  .header-select { font-size: 0.78rem; padding: 6px 8px; }
+  .logo-mark { width: 24px; height: 24px; font-size: 0.65rem; }
+  .summary-strip { padding: 12px; gap: 12px; }
+  .summary-item { flex: 1 1 100%; min-width: 0; }
+  .btn { min-height: 40px; }
+  .card-header { flex-wrap: wrap; gap: 6px; }
+  .card-title { font-size: 1rem; }
+  .heatmap-depoente { font-size: 0.62rem; }
+}
+
+/* Modo quieto — remove o que não é essencial */
+.app.quiet .explain,
+.app.quiet .footer-note,
+.app.quiet .chart-legend { display: none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// PRISMA JUSTICE v11 — Massa de dados sintéticos robusta
+// 15 depoentes × 20 janelas × 4 canais × métricas animadas
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CASO = {
+  ref: 'IP 2026.0417-DR',
+  titulo: 'Homicídio Qualificado · Depoimentos Múltiplos',
+  comarca: 'Comarca de Camaçari/BA · 2ª Delegacia de Homicídios',
+  natureza: 'Art. 121, §2º, II e IV, CP',
+  status: 'Análise de Consistência Intra-Pessoal · 15 Depoentes',
+  depoentes: 15,
+  janelas: 20,
+  canais: 4,
+  duracaoTotalMs: 28800000, // 8h
+};
+
+const DEPOENTES = [
+  { id: 'D-01', nome: 'Delciomar Nogueira da Silva', papel: 'Investigado Principal', idade: 39, tipo: 'investigado', cor: '#dc2626', duracaoMs: 7200000, risco: 'critico' },
+  { id: 'D-02', nome: 'Maria da Silva Santos', papel: 'Testemunha Presencial', idade: 34, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 3600000, risco: 'alto' },
+  { id: 'D-03', nome: 'João Batista Oliveira', papel: 'Testemunha de Ouvida', idade: 42, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 2400000, risco: 'medio' },
+  { id: 'D-04', nome: 'Carlos Eduardo Lima', papel: 'Perito Criminal', idade: 48, tipo: 'perito', cor: '#16a34a', duracaoMs: 4800000, risco: 'baixo' },
+  { id: 'D-05', nome: 'Ana Paula Ferreira', papel: 'Testemunha Presencial', idade: 29, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 3000000, risco: 'alto' },
+  { id: 'D-06', nome: 'Roberto Carlos Dias', papel: 'Investigado Secundário', idade: 36, tipo: 'investigado', cor: '#dc2626', duracaoMs: 5400000, risco: 'critico' },
+  { id: 'D-07', nome: 'Fernanda Costa Lima', papel: 'Testemunha de Caráter', idade: 41, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 1800000, risco: 'medio' },
+  { id: 'D-08', nome: 'Paulo Roberto Alves', papel: 'Perito Legista', idade: 52, tipo: 'perito', cor: '#16a34a', duracaoMs: 3600000, risco: 'baixo' },
+  { id: 'D-09', nome: 'Luciana Maria Santos', papel: 'Testemunha Presencial', idade: 31, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 2700000, risco: 'alto' },
+  { id: 'D-10', nome: 'Ricardo Mendes Souza', papel: 'Investigado Secundário', idade: 33, tipo: 'investigado', cor: '#dc2626', duracaoMs: 4200000, risco: 'critico' },
+  { id: 'D-11', nome: 'Patrícia Oliveira Dias', papel: 'Testemunha de Ouvida', idade: 38, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 2100000, risco: 'medio' },
+  { id: 'D-12', nome: 'André Luiz Pereira', papel: 'Perito de Voz', idade: 45, tipo: 'perito', cor: '#16a34a', duracaoMs: 3000000, risco: 'baixo' },
+  { id: 'D-13', nome: 'Juliana Mendes Costa', papel: 'Testemunha Presencial', idade: 27, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 2400000, risco: 'alto' },
+  { id: 'D-14', nome: 'Marcos Vinicius Rocha', papel: 'Investigado Terciário', idade: 40, tipo: 'investigado', cor: '#dc2626', duracaoMs: 3600000, risco: 'critico' },
+  { id: 'D-15', nome: 'Amanda Beatriz Silva', papel: 'Testemunha de Caráter', idade: 35, tipo: 'testemunha', cor: '#2563eb', duracaoMs: 1800000, risco: 'medio' },
+];
+
+const JANELAS = Array.from({ length: 20 }, (_, i) => {
+  const id = 'J' + String(i + 1).padStart(2, '0');
+  const start = i * 135000; // ~2min 15s por janela com overlap
+  const end = start + 180000; // 3min por janela
+  const temas = ['abertura', 'identificacao', 'linha_tempo', 'localizacao', 'encontro_vitima', 'dinheiro', 'arma', 'disparo', 'fuga', 'descarte', 'contradicao_interna', 'alibi', 'testemunhas', 'provas_materiais', 'motivacao', 'premeditacao', 'execucao', 'pos_fato', 'encerramento', 'disposicao_final'];
+  return { id: 'J' + String(i + 1).padStart(2, '0'), startMs: start, endMs: end, label: temas[i], tema: temas[i] };
+});
+
+// Banco de frases sintéticas por tema de janela (depoimento fictício, para demonstração)
+const FRASES = {
+  abertura: [
+    '“Meu nome é o que tá no papel. Eu fui chamado e vim prestar o que eu sei, só isso.”',
+    '“Eu vim porque me chamaram. Não tenho nada a esconder, pode perguntar.”'
+  ],
+  identificacao: [
+    '“Eu conheço ele de vista, do bairro. Não é amigo, não é nada.”',
+    '“Ele morava ali perto, mas eu não tinha intimidade nenhuma.”'
+  ],
+  linha_tempo: [
+    '“Eu cheguei em casa por volta das oito, no máximo nove. Não teve nada demais.”',
+    '“Naquele horário eu tava em casa, jantando. Foi tudo normal.”'
+  ],
+  localizacao: [
+    '“Naquela rua eu passei de manhã, mas não vi nada. Não conheço aquele trecho.”',
+    '“Eu não fui naquele lugar. Aquele endereço não me diz nada.”'
+  ],
+  encontro_vitima: [
+    '“A última vez que eu vi ele foi na semana anterior. Depois disso, nunca mais.”',
+    '“Eu não encontrei ele naquele dia. Fazia tempo que a gente não se via.”'
+  ],
+  dinheiro: [
+    '“Não recebi nada. O que eu tinha era do meu trabalho, e tá tudo no banco.”',
+    '“Esse dinheiro é meu, é da minha venda. Não tem nada de errado com isso.”'
+  ],
+  arma: [
+    '“Eu nunca tive arma. Nunca mexi com isso, ninguém nunca me viu com arma.”',
+    '“Arma? Eu não tenho. Nunca precisei e nunca quis.”'
+  ],
+  disparo: [
+    '“Eu ouvi os estampidos, mas estava longe. Não sei dizer de onde veio.”',
+    '“Quando eu escutei, já tinha corrido todo mundo. Eu não vi quem atirou.”'
+  ],
+  fuga: [
+    '“Eu fui embora a pé, normal. Não corri, não tinha por que correr.”',
+    '“Eu saí de lá tranquilo, do mesmo jeito que cheguei.”'
+  ],
+  descarte: [
+    '“Não descartei nada. Não fui naquele lugar depois que saí.”',
+    '“Eu não voltei lá. Depois daquele dia, nunca mais pisei naquela área.”'
+  ],
+  contradicao_interna: [
+    '“Não... eu tô falando pra você, eu não... não foi assim que aconteceu.”',
+    '“Espera, deixa eu... não é bem isso, eu me confundi na hora de falar.”'
+  ],
+  alibi: [
+    '“Eu tava com a minha família, todo mundo pode confirmar. Eu não saí.”',
+    '“Naquela noite eu não saí de casa. Minha esposa tava comigo.”'
+  ],
+  testemunhas: [
+    '“Ninguém me viu porque não tinha ninguém. Era tarde.”',
+    '“Se tivesse alguém ali, eu não sei. Eu não prestei atenção.”'
+  ],
+  provas_materiais: [
+    '“Meu celular tava descarregado. Eu não usei o telefone naquele horário.”',
+    '“Eu não mandei mensagem nenhuma naquele dia. O chip nem tava no aparelho.”'
+  ],
+  motivacao: [
+    '“Não tinha motivo nenhum. A gente nem se falava direito.”',
+    '“Eu não tinha raiva dele. Não tinha por que eu fazer nada.”'
+  ],
+  premeditacao: [
+    '“Foi coisa de momento. Eu não planejei nada, eu nem sabia que ele ia tá lá.”',
+    '“Ninguém planejou nada. Aquilo aconteceu e pronto, foi rápido.”'
+  ],
+  execucao: [
+    '“Eu não tava lá na hora. Quando eu soube, já tinha acontecido.”',
+    '“Na hora eu tava longe, não vi nada do que aconteceu.”'
+  ],
+  pos_fato: [
+    '“Eu só fiquei sabendo depois, no dia seguinte, pelos vizinhos.”',
+    '“Fiquei sabendo pela televisão. Não sabia de nada antes.”'
+  ],
+  encerramento: [
+    '“É isso que eu tenho pra dizer. Não tem mais nada.”',
+    '“Já falei tudo. Não tenho mais nada pra acrescentar.”'
+  ],
+  disposicao_final: [
+    '“Tô à disposição. Se precisar, eu volto.”',
+    '“Pode me chamar de novo se precisar. Eu não tenho problema.”'
+  ]
+};
+
+// Gera 20 janelas × 15 depoentes = 300 combinações de dados
+function gerarDadosCompletos() {
+  const TEXTO = {};
+  const PROSODIA = {};
+  const FACE = {};
+  const POSE = {};
+  const ANOMALIA_PROSODIA = {};
+  const ANOMALIA_FACE = {};
+  const ANOMALIA_POSE = {};
+  const ANOMALIA_TEXTO = {};
+  const DELTA = {};
+  const PROB_FORM = {};
+  const PROB_PROVA = {};
+  const LEITURAS = {};
+
+  DEPOENTES.forEach(dep => {
+    const baseRisco = dep.risco === 'critico' ? 0.7 : dep.risco === 'alto' ? 0.5 : dep.risco === 'medio' ? 0.3 : 0.1;
+    
+    JANELAS.forEach((j, idx) => {
+      const key = `${dep.id}_${j.id}`;
+      const progresso = idx / 19; // 0 a 1
+      const intensidade = baseRisco + (Math.random() - 0.5) * 0.3;
+      const clamp = v => Math.max(0, Math.min(1, v));
+      
+      // Anomalias por canal
+      const anomPros = clamp(intensidade * (0.7 + 0.3 * progresso) + (Math.random() - 0.5) * 0.15);
+      const anomFace = clamp(intensidade * (0.8 + 0.2 * progresso) + (Math.random() - 0.5) * 0.1);
+      const anomPose = clamp(intensidade * (0.6 + 0.4 * progresso) + (Math.random() - 0.5) * 0.15);
+      const anomTexto = clamp(0.05 + intensidade * 0.15 + (Math.random() - 0.5) * 0.05);
+      
+      const mediaNV = (anomPros + anomFace + anomPose) / 3;
+      const delta = Math.abs(anomTexto - mediaNV);
+      
+      let nivel, probForm, probProva;
+      if (delta > 0.55) { nivel = 'critico'; probForm = 0.85; probProva = 0.94; }
+      else if (delta > 0.35) { nivel = 'divergente'; probForm = 0.65; probProva = 0.82; }
+      else if (delta > 0.18) { nivel = 'atencao'; probForm = 0.38; probProva = 0.58; }
+      else { nivel = 'convergente'; probForm = 0.12; probProva = 0.22; }
+
+      const keyDelta = `${dep.id}_${j.id}`;
+      ANOMALIA_PROSODIA[keyDelta] = anomPros;
+      ANOMALIA_FACE[keyDelta] = anomFace;
+      ANOMALIA_POSE[keyDelta] = anomPose;
+      ANOMALIA_TEXTO[keyDelta] = anomTexto;
+      DELTA[keyDelta] = { delta, nivel, probFormulacao: probForm, probComProva: probProva };
+      PROB_FORM[keyDelta] = probForm;
+      PROB_PROVA[keyDelta] = probProva;
+      
+      // Texto sintético por depoente/janela — citação literal fictícia por tema
+      const banco = FRASES[j.tema] || ['“Sem declaração registrada nesta janela.”'];
+      const variante = banco[Math.floor(Math.random() * banco.length)];
+      TEXTO[keyDelta] = variante;
+      
+      // Prosódia detalhada
+      const baseF0 = 120 + dep.idade * 0.5;
+      const baseJitter = 0.01;
+      const baseShimmer = 0.015;
+      const baseHNR = 18;
+      const baseRate = 3.2;
+      const basePause = 0.15;
+      const baseLatency = 150;
+      
+      const mult = 1 + intensidade * 0.8;
+      PROSODIA[`${dep.id}_${j.id}`] = {
+        f0Mean: Math.round(baseF0 * mult + (Math.random() - 0.5) * 20),
+        f0Sd: Math.round((10 + intensidade * 40 + Math.random() * 15) * 10) / 10,
+        jitterLocal: clamp(baseJitter * (1 + intensidade * 4) + (Math.random() - 0.5) * 0.02),
+        shimmerLocal: clamp(baseShimmer * (1 + intensidade * 3) + (Math.random() - 0.5) * 0.015),
+        hnr: Math.round((baseHNR - intensidade * 12 + (Math.random() - 0.5) * 4) * 10) / 10,
+        intensityMean: Math.round((55 + intensidade * 30 + (Math.random() - 0.5) * 10) * 10) / 10,
+        speechRate: Math.round((3.2 + intensidade * 3 + (Math.random() - 0.5) * 1) * 10) / 10,
+        pauseRatio: Math.max(0, Math.min(1, 0.15 - intensidade * 0.12 + (Math.random() - 0.5) * 0.03)),
+        latencyMs: Math.round((150 + intensidade * 800 + (Math.random() - 0.5) * 200)),
+        source: 'sidecar'
+      };
+      
+      // Face AUs
+      const aus = {};
+      const auCodes = ['AU1','AU2','AU4','AU5','AU6','AU7','AU9','AU10','AU12','AU14','AU15','AU17','AU20','AU23','AU24','AU25','AU26'];
+      auCodes.forEach(au => {
+        const base = intensidade * 0.4;
+        const variation = (Math.random() - 0.5) * 0.3;
+        aus[au] = clamp(base + variation);
+      });
+      FACE[`${dep.id}_${j.id}`] = {
+        subject: intensidade > 0.6 ? 'extremo' : intensidade > 0.4 ? 'tenso' : 'calmo',
+        expr: intensidade > 0.6 ? 'negativa_ativa' : intensidade > 0.4 ? 'tenso' : 'neutro',
+        det: clamp(0.85 + intensidade * 0.1),
+        aus
+      };
+      
+      // Pose
+      POSE[`${dep.id}_${j.id}`] = {
+        subject: intensidade > 0.6 ? 'fechado' : intensidade > 0.4 ? 'tenso' : 'relaxado',
+        lean: clamp(0.1 + intensidade * 0.5),
+        openness: clamp(0.8 - intensidade * 0.7),
+        agit: clamp(intensidade * 0.6),
+        touch: clamp(intensidade * 0.5),
+        shifts: Math.round(intensidade * 20)
+      };
+      
+      // Leitura interpretativa
+      LEITURAS[keyDelta] = `Janela ${j.id} (${j.label}): Delta ${(delta*100).toFixed(0)}%. ` +
+        (nivel === 'critico' ? 'Formulação ativa intensa. ' : nivel === 'divergente' ? 'Divergência clara entre canais. ' : nivel === 'atencao' ? 'Sinal leve de divergência. ' : 'Convergência entre canais. ') +
+        `Prosódia anômala ${(anomPros*100).toFixed(0)}%, Face ${(anomFace*100).toFixed(0)}%, Postura ${(anomPose*100).toFixed(0)}%.`;
+    });
+  });
+  
+  return { TEXTO, PROSODIA, FACE, POSE, ANOMALIA_PROSODIA, ANOMALIA_FACE, ANOMALIA_POSE, ANOMALIA_TEXTO, DELTA, PROB_FORM, PROB_PROVA, LEITURAS };
+}
+
+const DADOS = gerarDadosCompletos();
+const { TEXTO, PROSODIA, FACE, POSE, ANOMALIA_PROSODIA, ANOMALIA_FACE, ANOMALIA_POSE, ANOMALIA_TEXTO, DELTA, PROB_FORM, PROB_PROVA, LEITURAS } = DADOS;
+
+// Agregados globais
+const SINTESE_GLOBAL = {
+  probFormulacaoGlobal: 0.62,
+  probComProvasChave: 0.89,
+  totalDepoentes: DEPOENTES.length,
+  totalJanelas: JANELAS.length,
+  criticas: Object.values(DELTA).filter(d => d.nivel === 'critico').length,
+  divergentes: Object.values(DELTA).filter(d => d.nivel === 'divergente').length,
+  atencao: Object.values(DELTA).filter(d => d.nivel === 'atencao').length,
+  convergentes: Object.values(DELTA).filter(d => d.nivel === 'convergente').length,
+  leituraGeral: `Análise de ${DEPOENTES.length} depoentes em ${JANELAS.length} janelas temporais. ${Object.values(DELTA).filter(d => d.nivel === 'critico').length} janelas críticas (delta > 0.55) indicando formulação ativa sustentada. Probabilidade global de formulação: 62% (sobe para 89% com prova documental). Face é o canal mais discriminativo (anomalia média 41%), seguido por Prosódia (38%) e Postura (36%). Texto serve como referência estável (anomalia 18%).`,
+  recomendacoes: [
+    'Priorizar diligências nas janelas críticas (delta > 0.55): retorno investigativo direto.',
+    'Confrontar provas documentais (ERB, extratos, laudos) nas janelas de maior delta.',
+    'Re-ouvir o depoente com delta > 0.35 usando repergunta estruturada.',
+    'Solicitar laudos periciais de voz e vídeo para as janelas críticas como prova técnica.'
+  ]
+};
+
+const DILIGENCIAS = [
+  { id: 'DIL-01', prio: 1, eixo: 'Encontro com vítima', acao: 'Confrontar ERB/geolocalização com negativa de encontro', probComProva: 0.94, retorno: 'Alto, prova técnica objetiva' },
+  { id: 'DIL-02', prio: 2, eixo: 'Valores financeiros', acao: 'Confrontar extratos bancários com versões declaradas', probComProva: 0.92, retorno: 'Alto, prova documental' },
+  { id: 'DIL-03', prio: 3, eixo: 'Posse de arma', acao: 'Busca e apreensão + laudo balístico vs negativa', probComProva: 0.88, retorno: 'Alto, prova material' },
+  { id: 'DIL-04', prio: 4, eixo: 'Linha do tempo', acao: 'Câmeras vizinhança + logs WiFi vs versões', probComProva: 0.81, retorno: 'Médio-Alto, corrobora/refuta' },
+  { id: 'DIL-05', prio: 5, eixo: 'Descarte de provas', acao: 'Busca em locais indicados + perícia ambiental', probComProva: 0.76, retorno: 'Médio, prova material' },
+  { id: 'DIL-06', prio: 6, eixo: 'Motivação', acao: 'Quebra sigilo fiscal/telefônico + análise patrimonial', probComProva: 0.68, retorno: 'Médio, contexto motivacional' },
+];
+
+const LIMITES = [
+  { titulo: 'Não detecta mentira', desc: 'Delta alto = formulação (carga cognitiva), não falsidade. Não existe assinatura não-verbal de mentira.' },
+  { titulo: 'Não classifica pessoas', desc: 'Delta é por janela, não por pessoa. Não há escore de credibilidade global.' },
+  { titulo: 'Não substitui contraditório', desc: 'Achado indica diligência. Valoração é do juízo, com defesa técnica.' },
+  { titulo: 'Probabilístico', desc: 'Ruído, fadiga, medicamento, patologia elevam delta. Exige contexto clínico.' },
+];
+
+const AU_NOMES = {
+  AU1: 'Inner Brow Raiser', AU2: 'Outer Brow Raiser', AU4: 'Brow Lowerer',
+  AU5: 'Upper Lid Raiser', AU6: 'Cheek Raiser', AU7: 'Lid Tightener',
+  AU9: 'Nose Wrinkler', AU10: 'Upper Lip Raiser', AU12: 'Lip Corner Puller',
+  AU14: 'Dimpler', AU15: 'Lip Corner Depressor', AU17: 'Chin Raiser',
+  AU20: 'Lip Stretcher', AU23: 'Lip Tightener', AU24: 'Lip Pressor',
+  AU25: 'Lips Part', AU26: 'Jaw Drop'
+};
+
+const MODALIDADES = [
+  { id: 'texto', label: 'Texto', icone: 'T', cor: '#7c3aed', status: 'available' },
+  { id: 'prosodia', label: 'Prosódia', icone: 'P', cor: '#ea580c', status: 'available' },
+  { id: 'face', label: 'Face', icone: 'F', cor: '#db2777', status: 'available' },
+  { id: 'pose', label: 'Postura', icone: 'C', cor: '#0d9488', status: 'available' },
+];
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRISMA JUSTICE v11 — RELEITURA DO PRISMA POR AYLA · segurança pública
+// UM depoente por vez (padrão Prisma): palavras × voz × rosto × corpo
+// Delta = distância entre o relato e a média não verbal. Formulação, não falsidade.
+// Camada de leitura para leigo: palavras simples primeiro, número depois.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Mini renderizador (sem dependências) ────────────────────────────────────
+function h(tag, props, ...children) {
+  if (typeof tag === "function") return tag({ ...(props || {}), children });
+  const svgTags = ["svg", "path", "line", "rect", "circle", "g", "polyline", "polygon", "text", "defs", "linearGradient", "stop"];
+  const el = svgTags.includes(tag)
+    ? document.createElementNS("http://www.w3.org/2000/svg", tag)
+    : document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "className") el.setAttribute("class", v);
+    else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "value" && tag !== "svg") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  const list = children.flat(Infinity);
+  for (const c of list) {
+    if (c == null || c === false || c === true) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+// ── Estado — foco em UMA pessoa ─────────────────────────────────────────────
+let S = {
+  tab: "visao",
+  dep: "D-01",
+  vocalWin: "J01",
+  modoQuieto: false,
+  focoCritico: false,
+  navOpen: false
+};
+
+// ── Utilidades ──────────────────────────────────────────────────────────────
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const pct = x => Math.round(x * 100) + "%";
+const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+const dk = (depId, jId) => depId + "_" + jId;
+const depById = id => DEPOENTES.find(d => d.id === id) || DEPOENTES[0];
+const currentDep = () => depById(S.dep);
+const shortName = dep => dep.nome.split(" ")[0];
+const clock = ms => {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const hh = Math.floor(t / 3600);
+  const mm = Math.floor((t % 3600) / 60);
+  const ss = t % 60;
+  return hh > 0 ? hh + ":" + String(mm).padStart(2, "0") : String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+};
+const winStep = () => currentDep().duracaoMs / JANELAS.length;
+const winStart = j => Math.max(0, JANELAS.findIndex(x => x.id === j.id)) * winStep();
+const winClock = j => clock(winStart(j));
+const range = j => clock(winStart(j)) + "–" + clock(winStart(j) + winStep());
+const durLabel = ms => { const hh = ms / 3600000; return (hh % 1 === 0 ? String(hh) : hh.toFixed(1).replace(".", ",")) + "h"; };
+const levelLabel = l => l === "critico" ? "Divergiu muito" : l === "divergente" ? "Divergiu" : l === "atencao" ? "Atenção" : "Combinou";
+const anomalyLabel = v => v > 0.55 ? "Sinal alto" : v > 0.35 ? "Sinal médio" : v > 0.18 ? "Sinal leve" : "Sem sinal";
+const levelOf = v => v > 0.55 ? "critico" : v > 0.35 ? "divergente" : v > 0.18 ? "atencao" : "convergente";
+const riskTone = r => r === "critico" ? "critico" : r === "alto" ? "divergente" : r === "medio" ? "atencao" : "convergente";
+const riskLabel = r => r === "critico" ? "Crítico" : r === "alto" ? "Alto" : r === "medio" ? "Médio" : "Baixo";
+const countTxt = (n, um, muitos, zero) => n === 0 ? zero : n === 1 ? "1 " + um : n + " " + muitos;
+
+// Nomes humanos dos canais — o que a pessoa vê primeiro
+const CH = {
+  texto: { label: "Palavras", plain: "o que o depoente disse, palavra por palavra", color: "#7c3aed" },
+  prosodia: { label: "Voz", plain: "tom, ritmo e tempo de resposta", color: "#ea580c" },
+  face: { label: "Rosto", plain: "sobrancelha, olhos, boca", color: "#db2777" },
+  pose: { label: "Corpo", plain: "postura, mãos e movimentos", color: "#0d9488" }
+};
+const ANOM = {
+  texto: ANOMALIA_TEXTO,
+  prosodia: ANOMALIA_PROSODIA,
+  face: ANOMALIA_FACE,
+  pose: ANOMALIA_POSE
+};
+const channelLabel = k => CH[k].label;
+
+const CH_READING = {
+  face: "o rosto mostrou tensão acima do que o relato justificava, com sobrancelha, lábios e olhar mudando juntos",
+  prosodia: "a voz mudou de tom, de ritmo e demorou mais para responder quando o assunto pesou",
+  pose: "o corpo ficou mais inquieto, com mudanças de postura e menos abertura",
+  texto: "as palavras ficaram estáveis, sem contradição interna"
+};
+
+const VOCAL_METRICS = [
+  { key: "f0Mean", label: "Tom de voz (f0)", unit: "Hz", fmt: v => v.toFixed(0), desc: "Quão grave ou aguda é a voz." },
+  { key: "f0Sd", label: "Variação do tom", unit: "Hz", fmt: v => v.toFixed(1), desc: "O quanto o tom oscila na janela." },
+  { key: "jitterLocal", label: "Jitter", unit: "%", fmt: v => (v * 100).toFixed(1), desc: "Micro-irregularidade da voz; sobe com esforço." },
+  { key: "shimmerLocal", label: "Shimmer", unit: "%", fmt: v => (v * 100).toFixed(1), desc: "Instabilidade da emissão." },
+  { key: "hnr", label: "Qualidade da voz (HNR)", unit: "dB", fmt: v => v.toFixed(1), desc: "Quanto mais baixo, mais rouca e tensa a voz." },
+  { key: "speechRate", label: "Ritmo da fala", unit: "síl/s", fmt: v => v.toFixed(1), desc: "Velocidade de articulação." },
+  { key: "pauseRatio", label: "Tempo em silêncio", unit: "%", fmt: v => (v * 100).toFixed(0), desc: "Quanto da janela foi pausa." },
+  { key: "latencyMs", label: "Demora para responder", unit: "ms", fmt: v => v.toFixed(0), desc: "Tempo entre a pergunta e o início da resposta." }
+];
+
+// ── Agregados — sempre de UM depoente ──────────────────────────────────────
+function depStats(dep) {
+  const deltas = JANELAS.map(j => DELTA[dk(dep.id, j.id)]);
+  const crit = deltas.filter(d => d.nivel === "critico").length;
+  const div = deltas.filter(d => d.nivel === "divergente").length;
+  const at = deltas.filter(d => d.nivel === "atencao").length;
+  const conv = deltas.filter(d => d.nivel === "convergente").length;
+  const meanDelta = mean(deltas.map(d => d.delta));
+  let top = deltas[0];
+  let topJ = JANELAS[0];
+  deltas.forEach((d, i) => { if (d.delta > top.delta) { top = d; topJ = JANELAS[i]; } });
+  const channels = {};
+  Object.keys(CH).forEach(k => { channels[k] = mean(JANELAS.map(j => ANOM[k][dk(dep.id, j.id)])); });
+  const form = mean(deltas.map(d => d.probFormulacao));
+  const prova = mean(deltas.map(d => d.probComProva));
+  return { deltas, crit, div, at, conv, meanDelta, top, topJ, channels, form, prova };
+}
+
+function topWindowsFor(dep, k) {
+  return JANELAS
+    .map(j => ({ j, d: DELTA[dk(dep.id, j.id)] }))
+    .sort((a, b) => b.d.delta - a.d.delta)
+    .slice(0, k || 3);
+}
+
+// ── Gráficos ────────────────────────────────────────────────────────────────
+function areaChart(conf) {
+  const W = 780;
+  const Hh = conf.height || 210;
+  const hasTh = conf.thresholds && conf.thresholds.length > 0;
+  const padL = conf.plainY ? 54 : 42;
+  const padR = hasTh ? 96 : 14;
+  const padT = 14, padB = 26;
+  const n = conf.labels.length;
+  const plotW = W - padL - padR;
+  const plotH = Hh - padT - padB;
+  const X = i => padL + (n <= 1 ? plotW / 2 : (i * plotW) / (n - 1));
+  const Y = v => padT + (1 - clamp01(v)) * plotH;
+
+  const ticks = conf.plainY
+    ? [{ v: 0, l: "pouco" }, { v: 0.5, l: "médio" }, { v: 1, l: "muito" }]
+    : [{ v: 0, l: "0%" }, { v: 0.25, l: "25%" }, { v: 0.5, l: "50%" }, { v: 0.75, l: "75%" }, { v: 1, l: "100%" }];
+
+  const defs = [];
+  const grid = [];
+  ticks.forEach(t => {
+    const yy = Y(t.v);
+    grid.push(h("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: "#2a303d", "stroke-width": 1 }));
+    grid.push(h("text", { x: padL - 8, y: yy + 3, "text-anchor": "end", fill: "#8b95a6", "font-size": conf.plainY ? 10 : 9, "font-family": "IBM Plex Mono" }, t.l));
+  });
+  const xLabels = [];
+  const step = conf.xStep || 4;
+  for (let i = 0; i < n; i += step) {
+    xLabels.push(h("text", { x: X(i), y: Hh - 7, "text-anchor": "middle", fill: "#8b95a6", "font-size": 9, "font-family": "IBM Plex Mono" }, conf.labels[i]));
+  }
+
+  const series = conf.series.map((s, si) => {
+    const gradId = conf.id + "-g" + si;
+    const areaColor = s.areaColor || s.color;
+    const op = s.areaOpacity != null ? s.areaOpacity : 0.30;
+    defs.push(h("linearGradient", { id: gradId, x1: "0", y1: "0", x2: "0", y2: "1" },
+      h("stop", { offset: "0%", "stop-color": areaColor, "stop-opacity": String(op) }),
+      h("stop", { offset: "100%", "stop-color": areaColor, "stop-opacity": "0" })
+    ));
+    const pts = s.values.map((v, i) => [X(i), Y(v)]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const area = line + " L" + X(n - 1).toFixed(1) + " " + Y(0).toFixed(1) + " L" + X(0).toFixed(1) + " " + Y(0).toFixed(1) + " Z";
+    const linePath = h("path", { d: line, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-linecap": "round", "stroke-linejoin": "round", "data-anim": "1" });
+    if (s.areaOpacity === 0) return [linePath];
+    return [
+      h("path", { d: area, fill: "url(#" + gradId + ")", stroke: "none", "data-area": "1" }),
+      linePath
+    ];
+  });
+
+  const thresholds = (conf.thresholds || []).map(t => [
+    h("line", { x1: padL, y1: Y(t.value), x2: W - padR, y2: Y(t.value), stroke: t.color, "stroke-width": 1, "stroke-dasharray": "4 4", opacity: "0.75" }),
+    h("text", { x: W - padR + 8, y: Y(t.value) + 3, "text-anchor": "start", fill: t.color, "font-size": 9, "font-family": "IBM Plex Mono" }, t.label)
+  ]);
+
+  return h("svg", { viewBox: "0 0 " + W + " " + Hh, className: "area-chart", preserveAspectRatio: "none" },
+    h("defs", null, defs),
+    grid,
+    xLabels,
+    thresholds,
+    series
+  );
+}
+
+function sparkline(values, color) {
+  const W = 230, Hh = 44, pad = 3;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pts = values.map((v, i) => {
+    const x = pad + (i * (W - 2 * pad)) / (values.length - 1);
+    const y = Hh - pad - ((v - min) / span) * (Hh - 2 * pad);
+    return [x, y];
+  });
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const last = pts[pts.length - 1];
+  return h("svg", { viewBox: "0 0 " + W + " " + Hh, className: "sparkline", preserveAspectRatio: "none" },
+    h("path", { d, fill: "none", stroke: color, "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", "data-anim": "1" }),
+    h("circle", { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: 2.4, fill: color })
+  );
+}
+
+// ── Blocos visuais ──────────────────────────────────────────────────────────
+function legendItem(label, color, dashed) {
+  return h("span", { className: "chart-legend-item" },
+    h("span", { className: "chart-dot" + (dashed ? " dash" : ""), style: { background: color } }),
+    label
+  );
+}
+
+function barRow(label, value, color) {
+  return h("div", { className: "bar-row" },
+    h("div", { className: "bar-label" }, label),
+    h("div", { className: "bar-track" }, h("div", { className: "bar-fill", "data-w": String(Math.round(value * 100)), style: { background: color } })),
+    h("div", { className: "bar-value" }, pct(value))
+  );
+}
+
+function card(conf) {
+  const head = (conf.title || conf.right)
+    ? h("div", { className: "card-header" },
+      h("div", null,
+        conf.title ? h("h3", { className: "card-title" }, conf.title) : null,
+        conf.subtitle ? h("div", { className: "card-subtitle" }, conf.subtitle) : null
+      ),
+      conf.right || null
+    )
+    : null;
+  return h("section", { className: "card" + (conf.cls ? " " + conf.cls : "") }, head, conf.children);
+}
+
+function sectionHead(title, subtitle, right) {
+  return h("div", { className: "section-header" },
+    h("div", null,
+      h("h2", { className: "section-title" }, title),
+      subtitle ? h("div", { className: "section-subtitle" }, subtitle) : null
+    ),
+    right || null
+  );
+}
+
+function kpi(conf) {
+  const valueEl = conf.count != null
+    ? h("span", { "data-count": String(conf.count), "data-dec": String(conf.dec || 0), "data-suffix": conf.suffix || "" }, String(Math.round(conf.count)) + (conf.suffix || ""))
+    : h("span", null, conf.display || "");
+  return h("div", { className: "kpi-card" },
+    h("div", { className: "kpi-label" }, conf.label),
+    h("div", { className: "kpi-value " + (conf.tone || "") }, valueEl),
+    conf.sub ? h("div", { className: "kpi-sub" }, conf.sub) : null
+  );
+}
+
+function option(value, label, selected) {
+  return h("option", { value: value, selected: selected ? true : null }, label);
+}
+
+// ── Linguagem simples ──────────────────────────────────────────────────────
+function verdict(dep, st) {
+  const tops = topWindowsFor(dep, 3);
+  const main = tops[0];
+  const temForte = st.crit > 0;
+  const temDiv = st.div > 0;
+  const parts = [];
+  if (temForte) {
+    parts.push("Em " + st.crit + " das " + JANELAS.length + " janelas, o corpo de " + shortName(dep) + " se afastou claramente do que o depoente disse.");
+  } else if (temDiv) {
+    parts.push("Não houve divergência forte, mas em " + st.div + " janelas o corpo e o relato não combinaram por completo.");
+  } else {
+    parts.push("Neste depoimento, o corpo e o relato combinaram na maior parte do tempo.");
+  }
+  parts.push("A maior diferença apareceu em " + main.j.id + " (" + range(main.j) + "), quando o assunto era " + main.j.label.replace(/_/g, " ") + ".");
+  if (temForte) {
+    parts.push("Isso não é prova de mentira. É sinal de que a resposta ali foi construída com esforço. A chance de a resposta estar sendo construída na hora é " + pct(st.form) + ", e sobe para " + pct(st.prova) + " com prova externa.");
+  } else if (temDiv) {
+    parts.push("Isso não é prova de mentira. O corpo se afastou um pouco do relato, mas nada que sustente conclusão sozinho. A chance de a resposta estar sendo construída na hora é " + pct(st.form) + ", e sobe para " + pct(st.prova) + " com prova externa.");
+  } else {
+    parts.push("Isso não é prova de mentira, e também não é sinal forte de formulação. É atenção para o contexto. A chance de a resposta estar sendo construída na hora é " + pct(st.form) + ", e sobe para " + pct(st.prova) + " só se aparecer prova externa.");
+  }
+  return parts;
+}
+
+function synthesisHeadline(dep, st) {
+  const tops = topWindowsFor(dep, 3).map(t => t.j.id);
+  const maioriaBoa = (st.conv + st.at) >= JANELAS.length / 2;
+  let base;
+  if (!maioriaBoa) {
+    base = "As palavras não se contradizem, mas o corpo se afastou do relato em boa parte do depoimento";
+    const partes = [];
+    if (st.div > 0) partes.push(countTxt(st.div, "janela divergiu", "janelas divergiram", ""));
+    if (st.crit > 0) partes.push(st.crit + (st.crit === 1 ? " divergiu muito" : " divergiram muito"));
+    base += partes.length ? ": " + partes.join(" e ") + "." : ".";
+  } else if (st.crit > 0) {
+    base = "O relato é coerente na maior parte do tempo, mas o corpo se afastou em " + countTxt(st.crit, "janela", "janelas", "nenhuma janela") + ".";
+  } else {
+    base = "O relato e o corpo combinaram na maior parte do tempo, com " + countTxt(st.div + st.at, "janela de atenção", "janelas de atenção", "nenhuma janela de atenção") + ".";
+  }
+  return base + " O que pede diligência: " + tops.join(", ") + ". O que não é: veredito.";
+}
+
+function levelWord(d) {
+  if (d.nivel === "critico") return "divergiu muito";
+  if (d.nivel === "divergente") return "divergiu";
+  if (d.nivel === "atencao") return "pediu atenção";
+  return "combinou";
+}
+
+// ── Síntese — a opinião da Ayla (longa, em primeira pessoa) ────────────────
+function synthesisParagraphs() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  const order = Object.keys(st.channels).sort((a, b) => st.channels[b] - st.channels[a]);
+  const tops = topWindowsFor(dep, 3);
+  const t1 = tops[0], t2 = tops[1], t3 = tops[2];
+  const k1 = dk(dep.id, t1.j.id), k2 = dk(dep.id, t2.j.id), k3 = dk(dep.id, t3.j.id);
+  const ps = PROSODIA[k1];
+  const leituraForca = st.meanDelta < 0.25 ? "baixa" : st.meanDelta < 0.4 ? "moderada" : "alta";
+  const mesmoTema = t1.j.label === t2.j.label || t1.j.label === t3.j.label || t2.j.label === t3.j.label;
+  const temForte = st.crit > 0;
+  const temDiv = st.div > 0;
+  const psg = [];
+
+  psg.push([
+    "Comecei pelo que o depoente disse. Li as ", h("strong", null, JANELAS.length + " janelas"), " do depoimento de ",
+    h("strong", null, dep.nome), " (", dep.papel, ", ", dep.idade, " anos), cerca de ", durLabel(dep.duracaoMs), " de material. Separei as ",
+    h("strong", null, "palavras"), " (o que o depoente disse) do ", h("strong", null, "corpo"), " (voz, rosto e postura) e comparei os dois dentro de cada janela, sempre contra a linha de base do próprio depoente. Não procuro contradição entre pessoas. Procuro distância entre o que o depoente diz e o que o próprio corpo faz."
+  ]);
+
+  const maioriaBoa = (st.conv + st.at) >= JANELAS.length / 2;
+  psg.push([
+    "O quadro geral é de ", h("strong", null, leituraForca + " divergência"), ". Das ", JANELAS.length, " janelas, ",
+    st.conv === 0 ? "nenhuma combinou" : st.conv + (st.conv === 1 ? " combinou" : " combinaram"), ", ",
+    st.at === 0 ? "nenhuma pediu atenção" : st.at + (st.at === 1 ? " pediu atenção" : " pediram atenção"), ", ",
+    st.div === 0 ? "nenhuma divergiu" : st.div + (st.div === 1 ? " divergiu" : " divergiram"), " e ",
+    st.crit === 0 ? "nenhuma divergiu muito" : st.crit + (st.crit === 1 ? " divergiu muito" : " divergiram muito"), ". A distância média entre relato e corpo é de ",
+    h("span", { className: "prob" }, pct(st.meanDelta)), ". ",
+    maioriaBoa
+      ? (temDiv || temForte
+        ? "Na maior parte do tempo, o depoente não se desmentiu pelo corpo. O que me interessa são as exceções."
+        : "Na maior parte do tempo, o depoente não se desmentiu pelo corpo. Não há exceção que peça diligência; o que existe são janelas de atenção para conferir contexto.")
+      : "Isso pode ser tensão do próprio depoimento, mas o corpo raramente acompanhou o relato com tranquilidade. É isso que eu preciso explicar."
+  ]);
+
+  psg.push([
+    "A janela que mais me chamou atenção foi ", h("strong", null, t1.j.id), " (", range(t1.j), ", ", t1.j.label.replace(/_/g, " "), "). O depoente diz: ", h("span", { className: "quote-inline" }, TEXTO[k1]),
+    " No mesmo trecho, o rosto mostrou ", pct(ANOMALIA_FACE[k1]), ", a voz ", pct(ANOMALIA_PROSODIA[k1]), " e o corpo ", pct(ANOMALIA_POSE[k1]), ", enquanto as palavras ficaram em ", pct(ANOMALIA_TEXTO[k1]),
+    ". A resposta demorou ", (ps.latencyMs / 1000).toFixed(1).replace(".", ","), " s para começar e a qualidade da voz caiu para ", ps.hnr.toFixed(1), " dB. ",
+    temForte
+      ? "Para mim, isso é resposta sendo construída na hora, não conteúdo lembrado."
+      : temDiv
+        ? "O corpo se afastou, mas num tamanho que pede conferência, não conclusão."
+        : "É pouco. Eu não chamaria isso de formulação; chamaria de atenção para o contexto."
+  ]);
+
+  psg.push([
+    (temDiv || temForte ? "Não foi um ponto isolado. Em " : "As outras janelas de atenção seguem o mesmo tamanho. Em "), h("strong", null, t2.j.id), " (", range(t2.j), ", ", t2.j.label.replace(/_/g, " "), ") o padrão se repetiu: rosto ", pct(ANOMALIA_FACE[k2]), ", voz ", pct(ANOMALIA_PROSODIA[k2]), " e corpo ", pct(ANOMALIA_POSE[k2]), ", enquanto as palavras ficaram em ", pct(ANOMALIA_TEXTO[k2]), ". Em ", h("strong", null, t3.j.id), " (", range(t3.j), ", ", t3.j.label.replace(/_/g, " "), "), a mesma coisa: rosto ", pct(ANOMALIA_FACE[k3]), ", voz ", pct(ANOMALIA_PROSODIA[k3]), " e corpo ", pct(ANOMALIA_POSE[k3]), ", com as palavras em ", pct(ANOMALIA_TEXTO[k3]), ". ",
+    mesmoTema
+      ? "As janelas têm tema em comum, o que sugere que o esforço está preso a um assunto específico."
+      : "São temas diferentes, o que sugere que o esforço não está preso a um assunto só."
+  ]);
+
+  psg.push([
+    "Dos quatro canais, o que mais se afastou foi ", h("strong", null, channelLabel(order[0])), " (", pct(st.channels[order[0]]), "), seguido de ",
+    channelLabel(order[1]), " (", pct(st.channels[order[1]]), "). Em palavras simples: ", CH_READING[order[0]], ". As palavras ficaram em ", pct(st.channels.texto),
+    ". Não teve contradição no texto. A divergência está entre o texto e o corpo, não dentro do texto."
+  ]);
+
+  psg.push([
+    "Minha probabilidade de que o relato esteja sendo construído sob carga é ", h("span", { className: "prob" }, pct(st.form)),
+    ". Com as provas que faltam (", h("strong", null, DILIGENCIAS[0].eixo), ", ", h("strong", null, DILIGENCIAS[1].eixo), " e ", h("strong", null, DILIGENCIAS[2].eixo),
+    "), ela subiria para cerca de ", h("span", { className: "prob" }, pct(st.prova)), ". ",
+    temForte
+      ? "O que separa leitura de convicção é isso: cada ponto de divergência precisa de uma prova externa que confirme ou derrube."
+      : temDiv
+        ? "Ainda assim, é leitura inicial. Cada ponto de divergência precisa de uma prova externa que confirme ou derrube."
+        : "Com esse tamanho de sinal, eu não gastaria diligência agora. Guardaria a leitura e voltaria se aparecesse prova nova."
+  ]);
+
+  psg.push([
+    "O que eu ", h("strong", null, "não posso afirmar"), ": que houve mentira. Não existe assinatura não verbal de mentira, e o mesmo sinal aparece com cansaço, medicação, ansiedade e dor. Também não atribuo credibilidade, emoção ou intenção a ninguém. Não é isso que eu meço aqui."
+  ]);
+
+  psg.push([
+    temForte || temDiv
+      ? ["O que eu faria agora: primeiro, buscar prova de ", DILIGENCIAS[0].eixo.toLowerCase(), "; depois, buscar prova de ", DILIGENCIAS[1].eixo.toLowerCase(), "; e só então voltar ao depoente com repergunta estruturada nas janelas ", tops.map(t => t.j.id).join(", "), ". O que eu não faria: levar a divergência ao juízo como conclusão antes da prova."]
+      : ["O que eu faria agora: conferir o contexto das janelas ", tops.map(t => t.j.id).join(", "), " na transcrição e ouvir de novo esses trechos. Não vejo motivo para diligência externa antes disso. O que eu não faria: transformar atenção em acusação."]
+  ]);
+
+  return psg;
+}
+
+function synthesisPlain() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  const order = Object.keys(st.channels).sort((a, b) => st.channels[b] - st.channels[a]);
+  const tops = topWindowsFor(dep, 3);
+  const t1 = tops[0], t2 = tops[1], t3 = tops[2];
+  const k1 = dk(dep.id, t1.j.id), k2 = dk(dep.id, t2.j.id), k3 = dk(dep.id, t3.j.id);
+  const ps = PROSODIA[k1];
+  const leituraForca = st.meanDelta < 0.25 ? "baixa" : st.meanDelta < 0.4 ? "moderada" : "alta";
+  const temForte = st.crit > 0;
+  const temDiv = st.div > 0;
+  const out = [];
+  out.push("Comecei pelo que o depoente disse. Li as " + JANELAS.length + " janelas do depoimento de " + dep.nome + " (" + dep.papel + ", " + dep.idade + " anos), cerca de " + durLabel(dep.duracaoMs) + " de material. Separei as palavras (o que o depoente disse) do corpo (voz, rosto e postura) e comparei os dois dentro de cada janela, sempre contra a linha de base do próprio depoente. Não procuro contradição entre pessoas. Procuro distância entre o que o depoente diz e o que o próprio corpo faz.");
+  const maioriaBoa = (st.conv + st.at) >= JANELAS.length / 2;
+  const cnt = (n, um, muitos, zero) => n === 0 ? zero : n === 1 ? "1 " + um : n + " " + muitos;
+  out.push("O quadro geral é de " + leituraForca + " divergência. Das " + JANELAS.length + " janelas, " + cnt(st.conv, "combinou", "combinaram", "nenhuma combinou") + ", " + cnt(st.at, "pediu atenção", "pediram atenção", "nenhuma pediu atenção") + ", " + cnt(st.div, "divergiu", "divergiram", "nenhuma divergiu") + " e " + cnt(st.crit, "divergiu muito", "divergiram muito", "nenhuma divergiu muito") + ". A distância média entre relato e corpo é de " + pct(st.meanDelta) + ". " + (maioriaBoa ? (temDiv || temForte ? "Na maior parte do tempo, o depoente não se desmentiu pelo corpo. O que interessa são as exceções." : "Na maior parte do tempo, o depoente não se desmentiu pelo corpo. Não há exceção que peça diligência; há janelas de atenção para conferir contexto.") : "O corpo raramente acompanhou o relato com tranquilidade. Isso pode ser tensão do depoimento, não mentira."));
+  out.push("A janela que mais me chamou atenção foi " + t1.j.id + " (" + range(t1.j) + ", " + t1.j.label + "). O depoente diz: " + TEXTO[k1] + " No mesmo trecho, o rosto mostrou " + pct(ANOMALIA_FACE[k1]) + ", a voz " + pct(ANOMALIA_PROSODIA[k1]) + " e o corpo " + pct(ANOMALIA_POSE[k1]) + ", enquanto as palavras ficaram em " + pct(ANOMALIA_TEXTO[k1]) + ". A resposta demorou " + (ps.latencyMs / 1000).toFixed(1).replace(".", ",") + " s para começar e a qualidade da voz caiu para " + ps.hnr.toFixed(1) + " dB. " + (temForte ? "É resposta sendo construída na hora, não conteúdo lembrado." : temDiv ? "O corpo se afastou, mas num tamanho que pede conferência, não conclusão." : "É pouco. Não chamaria isso de formulação; chamaria de atenção para o contexto."));
+  out.push((temDiv || temForte ? "Não foi um ponto isolado. Em " : "As outras janelas de atenção seguem o mesmo tamanho. Em ") + t2.j.id + " (" + range(t2.j) + ", " + t2.j.label + ") o padrão se repetiu: rosto " + pct(ANOMALIA_FACE[k2]) + ", voz " + pct(ANOMALIA_PROSODIA[k2]) + " e corpo " + pct(ANOMALIA_POSE[k2]) + ", enquanto as palavras ficaram em " + pct(ANOMALIA_TEXTO[k2]) + ". Em " + t3.j.id + " (" + range(t3.j) + ", " + t3.j.label + "): rosto " + pct(ANOMALIA_FACE[k3]) + ", voz " + pct(ANOMALIA_PROSODIA[k3]) + " e corpo " + pct(ANOMALIA_POSE[k3]) + ", com as palavras em " + pct(ANOMALIA_TEXTO[k3]) + ".");
+  out.push("Dos quatro canais, o que mais se afastou foi " + channelLabel(order[0]) + " (" + pct(st.channels[order[0]]) + "), seguido de " + channelLabel(order[1]) + " (" + pct(st.channels[order[1]]) + "). Em palavras simples: " + CH_READING[order[0]] + ". As palavras ficaram em " + pct(st.channels.texto) + ". Não teve contradição no texto.");
+  out.push("Minha probabilidade de que o relato esteja sendo construído sob carga é " + pct(st.form) + ". Com as provas que faltam (" + DILIGENCIAS[0].eixo + ", " + DILIGENCIAS[1].eixo + " e " + DILIGENCIAS[2].eixo + "), subiria para cerca de " + pct(st.prova) + ". " + (temForte ? "Cada ponto de divergência precisa de uma prova externa que confirme ou derrube." : temDiv ? "Ainda assim, é leitura inicial." : "Com esse tamanho de sinal, eu não gastaria diligência agora."));
+  out.push("O que não posso afirmar: que houve mentira. Não existe assinatura não verbal de mentira, e o mesmo sinal aparece com cansaço, medicação, ansiedade e dor. Também não atribuo credibilidade, emoção ou intenção a ninguém.");
+  out.push(temForte || temDiv ? "O que faria agora: primeiro, buscar prova de " + DILIGENCIAS[0].eixo.toLowerCase() + "; depois, buscar prova de " + DILIGENCIAS[1].eixo.toLowerCase() + "; e só então voltar ao depoente com repergunta estruturada nas janelas " + tops.map(t => t.j.id).join(", ") + "." : "O que faria agora: conferir o contexto das janelas " + tops.map(t => t.j.id).join(", ") + " na transcrição e ouvir de novo esses trechos. Não vejo motivo para diligência externa antes disso.");
+  return out;
+}
+
+function probabilityBlock() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  return h("div", { style: { marginTop: "16px" } },
+    h("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: "4px" } },
+      h("span", { className: "text-sm fg-muted" }, "Chance de o relato estar sendo construído na hora"),
+      h("span", { className: "mono font-semibold" }, pct(st.form))
+    ),
+    h("div", { className: "prob-bar" }, h("div", { className: "prob-bar-fill form", "data-w": String(Math.round(st.form * 100)) })),
+    h("div", { style: { display: "flex", justifyContent: "space-between", margin: "12px 0 4px" } },
+      h("span", { className: "text-sm fg-muted" }, "Com as provas que faltam"),
+      h("span", { className: "mono font-semibold" }, pct(st.prova))
+    ),
+    h("div", { className: "prob-bar" }, h("div", { className: "prob-bar-fill prova", "data-w": String(Math.round(st.prova * 100)) })),
+    h("div", { className: "text-xs fg-dim", style: { marginTop: "6px" } }, "Probabilidade mede a força da leitura. Não mede culpa, e não é veredito.")
+  );
+}
+
+function synthesisCard() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  return h("section", { className: "card ayla-synthesis" },
+    h("div", { className: "card-header" },
+      h("div", null,
+        h("div", { className: "ayla-badge" }, "Ψ  Opinião da Ayla"),
+        h("div", { className: "card-subtitle" }, "Leitura multimodal de " + dep.id + " · " + JANELAS.length + " janelas · em primeira pessoa")
+      ),
+      h("span", { className: "pill" }, dep.id + " · " + shortName(dep))
+    ),
+    h("div", { className: "headline" }, synthesisHeadline(dep, st)),
+    h("div", { className: "ayla-reading" }, synthesisParagraphs().map(p => h("p", null, p))),
+    probabilityBlock()
+  );
+}
+
+// ── Mapa canal × janela (técnico) ──────────────────────────────────────────
+function heatRows() {
+  const dep = currentDep();
+  const out = ["texto", "prosodia", "face", "pose"].map(key => ({
+    label: CH[key].label,
+    cells: JANELAS.map(j => {
+      const v = ANOM[key][dk(dep.id, j.id)];
+      return { level: levelOf(v), value: v, title: dep.id + " · " + j.id + " (" + j.label.replace(/_/g, " ") + ", " + range(j) + ") · " + CH[key].label + " " + pct(v) + " · " + anomalyLabel(v) };
+    })
+  }));
+  out.push({
+    label: "Divergência",
+    cells: JANELAS.map(j => {
+      const d = DELTA[dk(dep.id, j.id)];
+      return { level: d.nivel, value: d.delta, title: dep.id + " · " + j.id + " (" + j.label + ", " + range(j) + ") · divergência " + pct(d.delta) + " · " + levelLabel(d.nivel) };
+    })
+  });
+  return out;
+}
+
+function heatmapGrid(rows) {
+  const header = [h("div", { className: "heatmap-cell", style: { background: "var(--bg-2)" } })];
+  JANELAS.forEach(j => header.push(h("div", { className: "heatmap-cell", style: { background: "var(--bg-2)", color: "var(--fg-2)", fontSize: "9px" } }, j.id.replace("J", ""))));
+  const body = [];
+  rows.forEach((row, ri) => {
+    body.push(h("div", { className: "heatmap-depoente" }, row.label));
+    row.cells.forEach((c, ci) => {
+      const dim = S.focoCritico && c.level !== "critico";
+      body.push(h("div", { className: "heatmap-cell", title: c.title, style: { opacity: dim ? "0.22" : "1" } },
+        h("div", {
+          className: "heatmap-value " + c.level,
+          style: { animationDelay: (ri * 16 + ci * 4) + "ms" }
+        }, String(Math.round(c.value * 100)))
+      ));
+    });
+  });
+  return h("div", { className: "heatmap-wrap" }, h("div", { className: "heatmap" }, header, body));
+}
+
+function heatLegend() {
+  return h("div", { className: "legend" },
+    ["critico", "divergente", "atencao", "convergente"].map(l =>
+      h("span", { className: "legend-item" },
+        h("span", { className: "legend-swatch", style: { background: l === "critico" ? "var(--crit)" : l === "divergente" ? "var(--warn)" : l === "atencao" ? "var(--info)" : "var(--ok)" } }),
+        levelLabel(l) + (l === "critico" ? " (> 55)" : l === "divergente" ? " (35–55)" : l === "atencao" ? " (18–35)" : " (< 18)")
+      )
+    )
+  );
+}
+
+// ── Cabeçalho / navegação ───────────────────────────────────────────────────
+const NAV = [
+  { id: "visao", icon: "◧", label: "Visão geral" },
+  { id: "sintese", icon: "Ψ", label: "Síntese da Ayla" },
+  { id: "vocal", icon: "∿", label: "Sinais do depoimento" },
+  { id: "heatmap", icon: "▦", label: "Mapa técnico" },
+  { id: "diligencias", icon: "⚑", label: "Diligências" }
+];
+
+function Header() {
+  const dep = currentDep();
+  return h("header", { className: "header" },
+    h("div", { className: "header-left" },
+      h("button", { className: "btn btn-ghost nav-toggle", onClick: () => { S.navOpen = !S.navOpen; render(); }, title: "Menu" }, "☰"),
+      h("div", { className: "logo" },
+        h("span", { className: "logo-mark" }, "Ψ"),
+        h("span", null, "Prisma Justice")
+      ),
+      h("span", { className: "caso-badge" }, CASO.ref),
+      h("label", { className: "header-label" }, "Depoente"),
+      h("select", { className: "select header-select", onChange: e => { S.dep = e.target.value; S.vocalWin = "J01"; render(); window.scrollTo(0, 0); } },
+        DEPOENTES.map(d => option(d.id, d.id + " · " + d.nome, d.id === dep.id))
+      )
+    ),
+    h("div", { className: "header-right" },
+      h("span", { className: "status-badge " + riskTone(dep.risco) }, riskLabel(dep.risco)),
+      h("span", { className: "header-mode" }, "DEMO · DADOS SINTÉTICOS"),
+      h("button", { className: "btn btn-secondary export-header", onClick: exportDossier },
+        h("span", { className: "hide-xs" }, "Exportar "), "dossiê")
+    )
+  );
+}
+
+function Sidebar() {
+  return h("aside", { className: "sidebar" + (S.navOpen ? " open" : "") },
+    h("div", { className: "sidebar-header" },
+      h("div", { className: "sidebar-title" }, "Análise"),
+      h("span", { className: "pill" }, "v11")
+    ),
+    h("nav", { className: "sidebar-nav" },
+      NAV.map(item => h("div", {
+        className: "nav-item" + (S.tab === item.id ? " active" : ""),
+        role: "button",
+        tabindex: "0",
+        onClick: () => goTab(item.id),
+        onKeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTab(item.id); } }
+      },
+        h("span", { className: "nav-icon" }, item.icon),
+        h("span", { className: "nav-label" }, item.label),
+        item.id === "diligencias" ? h("span", { className: "nav-count" }, String(DILIGENCIAS.length)) : null,
+        h("span", { className: "nav-indicator" })
+      ))
+    ),
+    h("div", { className: "sidebar-footer" },
+      h("button", { className: "mode-toggle" + (S.modoQuieto ? " active" : ""), onClick: () => { S.modoQuieto = !S.modoQuieto; render(); } },
+        h("span", null, "Modo quieto"), h("span", { className: "mono" }, S.modoQuieto ? "ON" : "OFF")),
+      h("button", { className: "mode-toggle" + (S.focoCritico ? " active" : ""), onClick: () => { S.focoCritico = !S.focoCritico; render(); } },
+        h("span", null, "Foco crítico"), h("span", { className: "mono" }, S.focoCritico ? "ON" : "OFF")),
+      h("div", { className: "text-xs fg-dim", style: { marginTop: "10px", lineHeight: "1.4" } },
+        "Dados sintéticos para demonstração. Nenhum dado real de pessoa ou processo.")
+    )
+  );
+}
+
+// ── Visão geral — resumo do que importa ────────────────────────────────────
+function summaryStrip() {
+  const dep = currentDep();
+  const item = (label, value) => h("div", { className: "summary-item" },
+    h("div", { className: "summary-label" }, label),
+    h("div", { className: "summary-value" }, value)
+  );
+  return h("div", { className: "summary-strip" },
+    item("Depoente", dep.nome),
+    item("Papel", dep.papel + " · " + dep.idade + " anos"),
+    item("Material", durLabel(dep.duracaoMs) + " de depoimento · " + JANELAS.length + " janelas"),
+    item("O que foi comparado", "Palavras × voz, rosto e corpo"),
+    item("Referência", CASO.ref),
+    item("Status", CASO.status)
+  );
+}
+
+function timelineStrip(dep) {
+  return h("div", null,
+    h("div", { className: "strip" }, JANELAS.map(j => {
+      const d = DELTA[dk(dep.id, j.id)];
+      return h("div", {
+        className: "strip-cell " + d.nivel,
+        title: j.id + " · " + range(j) + " · " + j.label.replace(/_/g, " ") + " · " + levelLabel(d.nivel),
+        role: "button",
+        tabindex: "0",
+        onClick: () => openWindow(j.id),
+        onKeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWindow(j.id); } }
+      }, h("span", null, String(Number(j.id.slice(1)))));
+    })),
+    h("div", { className: "strip-legend" },
+      h("span", { className: "strip-legend-item" }, h("span", { className: "legend-swatch", style: { background: "var(--ok)" } }), "Combinou"),
+      h("span", { className: "strip-legend-item" }, h("span", { className: "legend-swatch", style: { background: "var(--info)" } }), "Atenção"),
+      h("span", { className: "strip-legend-item" }, h("span", { className: "legend-swatch", style: { background: "var(--warn)" } }), "Divergiu"),
+      h("span", { className: "strip-legend-item" }, h("span", { className: "legend-swatch", style: { background: "var(--crit)" } }), "Divergiu muito")
+    ),
+    h("div", { className: "text-xs fg-dim", style: { marginTop: "8px" } }, "Cada quadrado é uma janela do depoimento. Clique para abrir o detalhe daquele momento.")
+  );
+}
+
+function compareRow(item) {
+  const dep = currentDep();
+  const k = dk(dep.id, item.j.id);
+  const corpo = (ANOMALIA_FACE[k] + ANOMALIA_PROSODIA[k] + ANOMALIA_POSE[k]) / 3;
+  const texto = ANOMALIA_TEXTO[k];
+  return h("div", { className: "compare", onClick: () => openWindow(item.j.id), role: "button", tabindex: "0" },
+    h("div", { className: "compare-head" },
+      h("div", null,
+        h("strong", null, item.j.label.replace(/_/g, " ")),
+        h("span", { className: "fg-dim" }, " · " + range(item.j))
+      ),
+      h("span", { className: "status-badge " + item.d.nivel }, levelLabel(item.d.nivel))
+    ),
+    h("div", { className: "compare-line" },
+      h("span", { className: "compare-label" }, "O que foi dito"),
+      h("div", { className: "compare-track" }, h("div", { className: "compare-fill texto", "data-w": String(Math.round(texto * 100)) })),
+      h("span", { className: "compare-val" }, pct(texto))
+    ),
+    h("div", { className: "compare-line" },
+      h("span", { className: "compare-label" }, "O que o corpo mostrou"),
+      h("div", { className: "compare-track" }, h("div", { className: "compare-fill corpo", "data-w": String(Math.round(corpo * 100)) })),
+      h("span", { className: "compare-val" }, pct(corpo))
+    )
+  );
+}
+
+function openWindow(id) {
+  S.vocalWin = id;
+  S.tab = "vocal";
+  S.navOpen = false;
+  render();
+  requestAnimationFrame(() => {
+    const el = document.querySelector(".window-detail-grid");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+function windowFinding(item, idx) {
+  const dep = currentDep();
+  const j = item.j;
+  const d = item.d;
+  const k = dk(dep.id, j.id);
+  return h("div", {
+    className: "top-finding",
+    style: { cursor: "pointer" },
+    onClick: () => openWindow(j.id)
+  },
+    h("div", { className: "top-finding-rank" },
+      h("div", { className: "id" }, j.id),
+      h("div", { className: "rank" }, "#" + (idx + 1))
+    ),
+    h("div", { className: "top-finding-body" },
+      h("div", { className: "top-finding-line" },
+        h("div", { className: "top-finding-name" }, j.label.replace(/_/g, " ") + " · " + range(j)),
+        h("span", { className: "status-badge " + d.nivel }, pct(d.delta))
+      ),
+      h("div", { className: "top-finding-meta" },
+        "Rosto " + pct(ANOMALIA_FACE[k]) + " · Voz " + pct(ANOMALIA_PROSODIA[k]) + " · Corpo " + pct(ANOMALIA_POSE[k]) + " · Palavras " + pct(ANOMALIA_TEXTO[k])
+      ),
+      h("div", { className: "top-finding-meta", style: { marginTop: "4px", fontStyle: "italic" } }, TEXTO[k])
+    )
+  );
+}
+
+function viewOverview() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  const order = Object.keys(st.channels).sort((a, b) => st.channels[b] - st.channels[a]);
+  const tops = topWindowsFor(dep, 3);
+
+  return h("div", { className: "view active" },
+    sectionHead("Visão geral", "Um depoente por vez. O que eu vi, dito de forma simples."),
+    summaryStrip(),
+    h("div", { className: "grid grid-2", style: { marginTop: "16px" } },
+      card({
+        title: "O que a Ayla viu",
+        cls: "ayla-synthesis",
+        children: [
+          h("div", { className: "ayla-badge", style: { marginBottom: "12px" } }, "Ψ  Leitura da Ayla"),
+          h("div", { className: "verdict" }, verdict(dep, st).map(s => h("p", null, s))),
+          h("div", { style: { marginTop: "14px" } },
+            h("button", { className: "btn btn-secondary", onClick: () => goTab("sintese") }, "Ler a opinião completa")
+          )
+        ]
+      }),
+      card({
+        title: "Força da divergência",
+        subtitle: "O quanto o corpo se afastou do relato, no conjunto.",
+        children: [
+          h("div", { className: "kpi-grid", style: { gridTemplateColumns: "1fr" } },
+            kpi({ label: "Resposta em construção", count: st.form * 100, dec: 0, suffix: "%", tone: "crit", sub: "chance média nas " + JANELAS.length + " janelas" }),
+            kpi({ label: "Com as provas que faltam", count: st.prova * 100, dec: 0, suffix: "%", tone: "warn", sub: "se as diligências confirmarem" })
+          ),
+          h("div", { className: "text-xs fg-dim", style: { marginTop: "10px", lineHeight: "1.5" } },
+            "Probabilidade mede a força da leitura. Não mede culpa, e não é veredito.")
+        ]
+      })
+    ),
+    h("div", { style: { marginTop: "16px" } },
+      card({
+        title: "Linha do depoimento",
+        subtitle: "Cada quadrado é uma janela. " + countTxt(st.crit, "divergiu muito", "divergiram muito", "nenhuma divergiu muito") + ", " + countTxt(st.div, "divergiu", "divergiram", "nenhuma divergiu") + " e " + countTxt(st.at, "pediu atenção", "pediram atenção", "nenhuma pediu atenção") + ".",
+        children: timelineStrip(dep)
+      })
+    ),
+    h("div", { className: "grid grid-2", style: { marginTop: "16px" } },
+      card({
+        title: "Onde comparar",
+        subtitle: "As três janelas de maior diferença. Quanto maior a barra, mais forte o sinal.",
+        children: tops.map(t => compareRow(t))
+      }),
+      card({
+        title: "Os quatro canais",
+        subtitle: "Quanto cada um se afastou do que foi dito",
+        children: [
+          h("div", null, order.map(k => barRow(CH[k].label, st.channels[k], CH[k].color))),
+          h("div", { className: "text-sm fg-muted", style: { marginTop: "8px", lineHeight: "1.6" } },
+            "O canal que mais pesou foi ", h("strong", null, channelLabel(order[0])), ": ", CH_READING[order[0]], ". ",
+            "As palavras ficaram em " + pct(st.channels.texto) + ", ou seja, não teve contradição no texto.")
+        ]
+      })
+    ),
+    h("div", { className: "footer-note" },
+      h("span", null, "Prisma Justice v11 · leitura multimodal de depoimentos · demonstração com dados sintéticos"),
+      h("span", { className: "mono" }, dep.id + " · " + CASO.ref)
+    )
+  );
+}
+
+// ── Síntese da Ayla (aba) — o parecer completo ─────────────────────────────
+function viewSintese() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  const tops = topWindowsFor(dep, 4);
+  return h("div", { className: "view active" },
+    sectionHead("Síntese da Ayla", "O parecer do depoente, em primeira pessoa: o que eu vi, o que penso e o que ainda falta provar."),
+    synthesisCard(),
+    h("div", { className: "grid grid-2", style: { marginTop: "16px" } },
+      card({
+        title: "As janelas que sustentam a leitura",
+        subtitle: "Clique para abrir o momento no depoimento",
+        children: tops.map((t, i) => windowFinding(t, i))
+      }),
+      card({
+        title: "O que aumentaria a confiança",
+        subtitle: "Cada diligência responde a um ponto da divergência",
+        children: [
+          DILIGENCIAS.slice(0, 3).map(d => h("div", { className: "diligencia-item", style: { padding: "12px" } },
+            h("div", { className: "diligencia-prio", style: { width: "26px", height: "26px", fontSize: "0.75rem" } }, String(d.prio)),
+            h("div", { className: "diligencia-content" },
+              h("div", { className: "diligencia-eixo" }, d.eixo),
+              h("div", { className: "diligencia-acao" }, d.acao)
+            )
+          )),
+          h("div", { className: "text-xs fg-dim", style: { marginTop: "10px" } },
+            "Com as três provas, a probabilidade sobe de " + pct(st.form) + " para cerca de " + pct(st.prova) + ".")
+        ]
+      })
+    )
+  );
+}
+
+// ── Sinais do depoimento (aba técnica, mas legível) ────────────────────────
+function channelCard(key, dep) {
+  const values = JANELAS.map(j => ANOM[key][dk(dep.id, j.id)]);
+  const avg = mean(values);
+  const peak = values.reduce((best, v, i) => v > values[best] ? i : best, 0);
+  let detail;
+  if (key === "prosodia") {
+    const ps = PROSODIA[dk(dep.id, JANELAS[peak].id)];
+    detail = "Tom " + ps.f0Mean.toFixed(0) + " Hz · qualidade " + ps.hnr.toFixed(1) + " dB · demora " + Math.round(ps.latencyMs) + " ms";
+  } else if (key === "face") {
+    const aus = Object.entries(FACE[dk(dep.id, JANELAS[peak].id)].aus).sort((a, b) => b[1] - a[1]);
+    detail = "Movimento dominante: " + AU_NOMES[aus[0][0]];
+  } else if (key === "pose") {
+    const pose = POSE[dk(dep.id, JANELAS[peak].id)];
+    detail = pose.shifts + " mudanças de posição · abertura " + pct(pose.openness);
+  } else {
+    detail = "Sem contradição interna no texto";
+  }
+  return h("div", { className: "channel-card" },
+    h("div", { className: "channel-card-header" },
+      h("span", { className: "channel-badge " + key }, CH[key].label),
+      h("span", { className: "status-badge " + levelOf(avg) }, anomalyLabel(avg))
+    ),
+    h("div", { className: "channel-metric" },
+      h("div", { className: "channel-metric-label" }, "Quanto se afastou do relato"),
+      h("div", { className: "channel-metric-value" }, pct(avg))
+    ),
+    sparkline(values, CH[key].color),
+    h("div", { className: "text-xs fg-dim", style: { marginTop: "4px" } }, "Pico em " + JANELAS[peak].id + " (" + pct(values[peak]) + ") · " + range(JANELAS[peak])),
+    h("div", { className: "text-xs fg-muted", style: { marginTop: "6px" } }, CH[key].plain)
+  );
+}
+
+function metricCards(dep) {
+  return h("div", null,
+    h("div", { className: "text-xs fg-dim", style: { marginBottom: "10px" } },
+      "Números para o perito. O que importa para a leitura está na síntese. Aqui fica a trilha técnica."),
+    h("div", { className: "metric-list" },
+      VOCAL_METRICS.map(m => {
+        const values = JANELAS.map(j => PROSODIA[dk(dep.id, j.id)][m.key]);
+        const avg = mean(values);
+        return h("div", { className: "metric-item" },
+          h("div", { className: "metric-head" },
+            h("span", { className: "metric-name" }, m.label),
+            h("span", { className: "metric-val" }, m.fmt(avg) + " " + m.unit)
+          ),
+          sparkline(values, "#ea580c"),
+          h("div", { className: "metric-desc" }, m.desc)
+        );
+      })
+    )
+  );
+}
+
+function windowReading(k, d) {
+  const t = pct(ANOMALIA_TEXTO[k]);
+  const f = pct(ANOMALIA_FACE[k]);
+  const pr = pct(ANOMALIA_PROSODIA[k]);
+  const po = pct(ANOMALIA_POSE[k]);
+  if (d.nivel === "convergente") {
+    return "Nesta janela, o texto (" + t + ") e o corpo (rosto " + f + ", voz " + pr + ", postura " + po + ") andaram juntos. A divergência é de " + pct(d.delta) + ". Não há sinal a perseguir aqui.";
+  }
+  if (d.nivel === "atencao") {
+    return "Sinal leve. O texto ficou em " + t + " e o corpo em rosto " + f + ", voz " + pr + " e postura " + po + ", com divergência de " + pct(d.delta) + ". É atenção, não achado. Vale conferir o contexto antes de qualquer diligência.";
+  }
+  return "O texto ficou em " + t + " enquanto o rosto (" + f + "), a voz (" + pr + ") e o corpo (" + po + ") se afastaram. A divergência é de " + pct(d.delta) + ". É sinal de resposta construída na hora, não prova de mentira. Com prova externa, a chance sobe de " + pct(d.probFormulacao) + " para " + pct(d.probComProva) + ".";
+}
+
+function windowPanel(dep, win) {
+  const k = dk(dep.id, win.id);
+  const d = DELTA[k];
+  const ps = PROSODIA[k];
+  const aus = Object.entries(FACE[k].aus).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const pose = POSE[k];
+  return h("div", { className: "window-detail-grid" },
+    h("div", null,
+      h("div", { style: { display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px", flexWrap: "wrap" } },
+        h("span", { className: "status-badge " + d.nivel }, levelLabel(d.nivel)),
+        h("span", { className: "pill" }, win.id),
+        h("span", { className: "pill" }, range(win)),
+        h("span", { className: "pill" }, win.label.replace(/_/g, " ")),
+        h("span", { className: "mono text-sm fg-muted" }, "divergência " + pct(d.delta))
+      ),
+      h("div", { className: "quote" }, TEXTO[k],
+        h("div", { className: "quote-meta" }, dep.id + " · " + dep.nome + " · janela " + win.id + " (" + range(win) + ")")
+      ),
+      h("p", { className: "text-sm", style: { marginTop: "10px", lineHeight: "1.55" } },
+        h("strong", null, "Leitura: "), windowReading(k, d)
+      ),
+      h("div", { className: "card-subtitle", style: { marginTop: "16px", marginBottom: "8px" } }, "Canais nesta janela"),
+      barRow("Palavras", ANOMALIA_TEXTO[k], CH.texto.color),
+      barRow("Voz", ANOMALIA_PROSODIA[k], CH.prosodia.color),
+      barRow("Rosto", ANOMALIA_FACE[k], CH.face.color),
+      barRow("Corpo", ANOMALIA_POSE[k], CH.pose.color),
+      h("div", { className: "card-subtitle", style: { marginTop: "16px", marginBottom: "8px" } }, "Probabilidade nesta janela"),
+      h("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: "4px" } },
+        h("span", { className: "text-sm fg-muted" }, "Formulação"),
+        h("span", { className: "mono" }, pct(d.probFormulacao))
+      ),
+      h("div", { className: "prob-bar" }, h("div", { className: "prob-bar-fill form", "data-w": String(Math.round(d.probFormulacao * 100)) })),
+      h("div", { style: { display: "flex", justifyContent: "space-between", margin: "10px 0 4px" } },
+        h("span", { className: "text-sm fg-muted" }, "Com prova externa"),
+        h("span", { className: "mono" }, pct(d.probComProva))
+      ),
+      h("div", { className: "prob-bar" }, h("div", { className: "prob-bar-fill prova", "data-w": String(Math.round(d.probComProva * 100)) })),
+      h("div", { className: "text-xs fg-dim", style: { marginTop: "6px" } }, "Probabilidade mede a força da leitura nesta janela, não culpa.")
+    ),
+    h("div", null,
+      h("div", { className: "card-subtitle", style: { marginBottom: "8px" } }, "Números da janela"),
+      h("div", { className: "table-wrap" },
+        h("table", null,
+          h("thead", null, h("tr", null,
+            h("th", null, "Medida"), h("th", null, "Valor"), h("th", null, "O que significa")
+          )),
+          h("tbody", null, VOCAL_METRICS.map(m => h("tr", null,
+            h("td", { className: "text-sm" }, m.label),
+            h("td", { className: "mono" }, m.fmt(ps[m.key]) + " " + m.unit),
+            h("td", { className: "text-xs fg-dim" }, m.desc)
+          )))
+        )
+      ),
+      h("div", { className: "card-subtitle", style: { marginTop: "14px", marginBottom: "8px" } }, "Rosto · movimentos faciais"),
+      h("div", { className: "au-list" }, aus.map(a => h("div", { className: "au-item" + (a[1] > 0.6 ? " crit" : "") },
+        h("div", { className: "au-code" }, a[0]),
+        h("div", { className: "au-value" }, pct(a[1])),
+        h("div", { className: "au-name", title: AU_NOMES[a[0]] }, AU_NOMES[a[0]])
+      ))),
+      h("div", { className: "text-xs fg-muted", style: { marginTop: "12px" } },
+        "Corpo: inclinação " + pct(pose.lean) + " · abertura " + pct(pose.openness) + " · agitação " + pct(pose.agit) + " · " + pose.shifts + " mudanças de posição."
+      )
+    )
+  );
+}
+
+function viewVocal() {
+  const dep = currentDep();
+  const win = JANELAS.find(j => j.id === S.vocalWin) || JANELAS[0];
+  const st = depStats(dep);
+  const series = ["texto", "prosodia", "face", "pose"].map(k => ({
+    name: CH[k].label,
+    color: CH[k].color,
+    values: JANELAS.map(j => ANOM[k][dk(dep.id, j.id)]),
+    width: 2,
+    areaOpacity: 0
+  }));
+  const deltaVals = JANELAS.map(j => DELTA[dk(dep.id, j.id)].delta);
+
+  return h("div", { className: "view active" },
+    sectionHead("Sinais do depoimento", "O corpo de " + dep.id + " contra o próprio relato, janela por janela. As linhas mostram a intensidade de cada sinal. Quanto mais alta, mais aquele canal pesou naquele momento."),
+    h("div", { className: "card", style: { marginBottom: "16px" } },
+      h("div", { style: { display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" } },
+        h("span", { className: "pill" }, dep.id + " · " + dep.nome),
+        h("label", { className: "text-sm fg-muted" }, "Janela "),
+        h("select", { className: "select", onChange: e => { S.vocalWin = e.target.value; render(); } },
+          JANELAS.map(j => option(j.id, j.id + " · " + j.label.replace(/_/g, " ") + " · " + range(j), j.id === win.id))
+        ),
+        h("span", { className: "status-badge " + riskTone(dep.risco) }, riskLabel(dep.risco)),
+        h("span", { className: "mono text-sm fg-muted" }, "divergência média " + pct(st.meanDelta) + " · " + countTxt(st.crit, "janela forte", "janelas fortes", "nenhuma janela forte"))
+      )
+    ),
+    h("div", { className: "grid grid-2" },
+      card({
+        title: "Quanto cada sinal pesou",
+        subtitle: "Palavras, voz, rosto e corpo. A linha mais alta é o canal que mais se afastou.",
+        children: [
+          h("div", { className: "chart-wrap" },
+            areaChart({
+              id: "vocal-ch",
+              labels: JANELAS.map(j => winClock(j)),
+              series,
+              height: 232,
+              plainY: true,
+              xStep: 4
+            })
+          ),
+          h("div", { className: "chart-legend" }, series.map(s => legendItem(s.name, s.color))),
+          h("div", { className: "scroll-hint" }, "Deslize para o lado para ver o gráfico inteiro.")
+        ]
+      }),
+      card({
+        title: "A divergência principal",
+        subtitle: "A distância entre o que foi dito e o que o corpo mostrou",
+        children: [
+          h("div", { className: "chart-wrap" },
+            areaChart({
+              id: "vocal-delta",
+              labels: JANELAS.map(j => winClock(j)),
+              series: [{ name: "Divergência", color: "#e8ebf0", areaColor: "#dc2626", values: deltaVals, width: 2.4 }],
+              height: 232,
+              plainY: true,
+              xStep: 4,
+              thresholds: [
+                { value: 0.35, color: "#f59e0b", label: "atenção" },
+                { value: 0.55, color: "#dc2626", label: "forte" }
+              ]
+            })
+          ),
+          h("div", { className: "chart-legend" },
+            legendItem("Divergência", "#e8ebf0"),
+            legendItem("Atenção", "#f59e0b", true),
+            legendItem("Divergência forte", "#dc2626", true)
+          ),
+          h("div", { className: "scroll-hint" }, "Deslize para o lado para ver o gráfico inteiro.")
+        ]
+      })
+    ),
+    h("div", { className: "section", style: { marginTop: "16px" } },
+      h("div", { className: "section-title", style: { marginBottom: "4px" } }, "Os quatro canais"),
+      h("div", { className: "text-sm fg-muted", style: { marginBottom: "12px" } }, "Quanto cada canal se afastou, em média, do que foi dito."),
+      h("div", { className: "channel-grid" }, ["texto", "prosodia", "face", "pose"].map(k => channelCard(k, dep)))
+    ),
+    h("div", { style: { marginTop: "16px" } },
+      card({ title: "Medidas da voz", subtitle: "O que os números da voz significam", children: metricCards(dep) })
+    ),
+    h("div", { style: { marginTop: "16px" } },
+      card({ title: "Janela " + win.id + " em detalhe", subtitle: "Citação, leitura e os sinais que sustentam o achado", children: windowPanel(dep, win) })
+    ),
+    !S.modoQuieto ? h("div", { className: "card explain", style: { marginTop: "16px" } },
+      h("div", { className: "card-title", style: { marginBottom: "8px" } }, "Como ler os números"),
+      h("div", { className: "text-sm fg-muted", style: { lineHeight: "1.6" } },
+        "A divergência é a distância entre o que a pessoa diz e o que o corpo dela faz. As palavras são a referência; voz, rosto e corpo formam a média não verbal. ",
+        h("strong", null, "Divergência alta significa resposta construída na hora"), ", nunca mentira. O limiar de atenção é 35; acima de 55 a prioridade é investigar. Nenhum número aqui é veredito."
+      )
+    ) : null
+  );
+}
+
+// ── Mapa técnico ───────────────────────────────────────────────────────────
+function viewHeatmap() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  return h("div", { className: "view active" },
+    sectionHead("Mapa técnico", "Para quem vai conferir número por número: os quatro canais de " + dep.id + " e a divergência em cada janela."),
+    h("div", { className: "card", style: { marginBottom: "16px" } },
+      h("div", { style: { display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" } },
+        h("span", { className: "pill" }, dep.id + " · " + dep.nome),
+        h("span", { className: "text-xs fg-dim" },
+          "Cada célula mostra a intensidade do sinal naquela janela (0 a 100). A última linha é a divergência entre as palavras e a média do corpo."),
+        h("span", { className: "mono text-xs fg-muted" }, JANELAS.length + " janelas")
+      )
+    ),
+    h("div", { className: "card" },
+      heatmapGrid(heatRows()),
+      heatLegend(),
+      h("div", { className: "scroll-hint" }, "Deslize para o lado para ver todas as janelas."),
+      st.crit === 0 ? h("div", { className: "text-xs fg-muted", style: { marginTop: "8px" } },
+        "Nenhuma janela com divergência forte. O pico está em " + topWindowsFor(dep, 1)[0].j.id + " (" + range(topWindowsFor(dep, 1)[0].j) + "), com " + pct(topWindowsFor(dep, 1)[0].d.delta) + ".") : null,
+      h("div", { className: "text-xs fg-dim", style: { marginTop: "8px" } },
+        "Toque ou passe o mouse para ver janela, horário e valor. O modo foco crítico esmaece tudo que não é divergência forte.")
+    )
+  );
+}
+
+// ── Diligências ────────────────────────────────────────────────────────────
+function viewDiligencias() {
+  const dep = currentDep();
+  return h("div", { className: "view active" },
+    sectionHead("Diligências priorizadas", "Cada achado de " + dep.id + " vira uma pergunta a investigar. Não é veredito."),
+    h("div", { className: "card" },
+      DILIGENCIAS.map(d => h("div", { className: "diligencia-item" },
+        h("div", { className: "diligencia-prio" }, String(d.prio)),
+        h("div", { className: "diligencia-content" },
+          h("div", { className: "diligencia-eixo" }, d.eixo + " · " + d.id),
+          h("div", { className: "diligencia-acao" }, d.acao),
+          h("div", { className: "diligencia-meta" },
+            h("span", null, "Chance de retorno:"),
+            h("div", { className: "prob-bar", style: { width: "140px" } },
+              h("div", { className: "prob-bar-fill prova", "data-w": String(Math.round(d.probComProva * 100)) })
+            ),
+            h("span", { className: "mono" }, pct(d.probComProva)),
+            h("span", { className: "fg-dim" }, d.retorno)
+          )
+        )
+      ))
+    ),
+    h("div", { className: "card", style: { marginTop: "16px" } },
+      h("div", { className: "card-title", style: { marginBottom: "8px" } }, "Como a probabilidade sobe"),
+      h("div", { className: "text-sm fg-muted", style: { lineHeight: "1.6" } },
+        "A leitura de canais aponta onde olhar; a prova externa transforma suspeita em achado. ERB, extratos, laudos, câmeras e logs respondem a um eixo de fato e recalibram a probabilidade. Sem essa etapa, a divergência continua sendo hipótese de trabalho.")
+    )
+  );
+}
+
+// ── Exportação ─────────────────────────────────────────────────────────────
+function exportDossier() {
+  const dep = currentDep();
+  const st = depStats(dep);
+  const perWindow = JANELAS.map(j => {
+    const k = dk(dep.id, j.id);
+    return {
+      janela: j.id,
+      tema: j.label,
+      inicio: winClock(j),
+      fim: clock(winStart(j) + winStep()),
+      texto: { citacao: TEXTO[k], anomalia: ANOMALIA_TEXTO[k] },
+      prosodia: PROSODIA[k],
+      face: FACE[k],
+      postura: POSE[k],
+      delta: DELTA[k]
+    };
+  });
+  const payload = {
+    produto: "Prisma Justice",
+    versao: "v11",
+    premissa: "Consistência intra-pessoal, um depoente por vez: |palavras − média(voz, rosto, corpo)| por janela. Divergência indica formulação, não falsidade.",
+    caso: CASO,
+    depoente: dep,
+    janelas: perWindow,
+    sintese: {
+      probabilidadeFormulacao: st.form,
+      probabilidadeComProva: st.prova,
+      janelasCriticas: st.crit,
+      janelasDivergentes: st.div,
+      janelasAtencao: st.at,
+      canais: st.channels,
+      leitura: synthesisPlain()
+    },
+    diligencias: DILIGENCIAS,
+    exportadoEm: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "prisma-justice-dossie-v11.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 800);
+}
+
+// ── Roteamento e render ────────────────────────────────────────────────────
+function viewFor() {
+  if (S.tab === "sintese") return viewSintese();
+  if (S.tab === "vocal") return viewVocal();
+  if (S.tab === "heatmap") return viewHeatmap();
+  if (S.tab === "diligencias") return viewDiligencias();
+  return viewOverview();
+}
+
+function App() {
+  return h("div", { className: "app" + (S.modoQuieto ? " quiet" : "") },
+    Header(),
+    Sidebar(),
+    S.navOpen ? h("div", { className: "nav-scrim", onClick: () => { S.navOpen = false; render(); } }) : null,
+    h("main", { className: "main" }, viewFor())
+  );
+}
+
+function goTab(id) {
+  S.tab = id;
+  S.navOpen = false;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ── Animações ──────────────────────────────────────────────────────────────
+function animateAll(root) {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  root.querySelectorAll("[data-count]").forEach(el => {
+    const target = parseFloat(el.getAttribute("data-count") || "0");
+    const dec = parseInt(el.getAttribute("data-dec") || "0", 10);
+    const suffix = el.getAttribute("data-suffix") || "";
+    if (reduced) { el.textContent = target.toFixed(dec) + suffix; return; }
+    const t0 = performance.now();
+    const dur = 900;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (target * e).toFixed(dec) + suffix;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  root.querySelectorAll("[data-w]").forEach(el => {
+    const w = el.getAttribute("data-w");
+    if (reduced) { el.style.width = w + "%"; return; }
+    el.style.width = "0%";
+    requestAnimationFrame(() => { el.style.width = w + "%"; });
+  });
+
+  root.querySelectorAll('path[data-anim]').forEach(p => {
+    if (reduced) return;
+    try {
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = String(len);
+      p.style.strokeDashoffset = String(len);
+      requestAnimationFrame(() => {
+        p.style.transition = "stroke-dashoffset 1100ms cubic-bezier(.2,0,0,1)";
+        p.style.strokeDashoffset = "0";
+      });
+    } catch (err) { /* path vazio — ignora */ }
+  });
+
+  root.querySelectorAll("[data-area]").forEach(el => {
+    if (reduced) return;
+    el.style.opacity = "0";
+    requestAnimationFrame(() => {
+      el.style.transition = "opacity 600ms ease";
+      el.style.opacity = "1";
+    });
+  });
+
+  root.querySelectorAll(".heatmap-value").forEach(el => el.classList.add("anim"));
+}
+
+function render() {
+  const root = document.getElementById("app");
+  root.replaceChildren(App());
+  animateAll(root);
+}
+
+render();
+
+</script>
+</body>
+</html>
